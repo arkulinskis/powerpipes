@@ -1,0 +1,72 @@
+<anvil-form layout="PowerPipes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pp-voice">
+      <div class="ui-page-head"><div><h1>Your voice</h1><p class="muted">Your range, your progress and Pip's wardrobe.</p></div></div>
+
+      <div class="pp-voice-top">
+        <div class="ui-card pp-voice-card">
+          <span class="pp-voice-pip"><anvil-component type="PowerPipes.Components.Art" name="pip_art"></anvil-component></span>
+          <div class="pp-voice-info">
+            <anvil-component type="Label" name="voice_name" prop:role='["pp-voice-name"]'></anvil-component>
+            <anvil-component type="Label" name="range_text" prop:role='["muted"]'></anvil-component>
+            <div class="pp-range-art"><anvil-component type="PowerPipes.Components.Art" name="range_art"></anvil-component></div>
+            <anvil-component type="Button" name="measure_button" prop:text="Measure my range" prop:role='["btn", "btn-sm", "ic-mic"]'></anvil-component>
+          </div>
+        </div>
+        <div class="pp-voice-stats">
+          <div class="ui-card tight ui-stat"><anvil-component type="Label" name="s_stars" prop:role='["stat-num"]'></anvil-component><span>stars on the trip</span></div>
+          <div class="ui-card tight ui-stat"><anvil-component type="Label" name="s_passed" prop:role='["stat-num"]'></anvil-component><span>stops passed</span></div>
+          <div class="ui-card tight ui-stat"><anvil-component type="Label" name="s_streak" prop:role='["stat-num"]'></anvil-component><anvil-component type="Label" name="s_streak_label" prop:role='["fine-print"]'></anvil-component></div>
+          <div class="ui-card tight ui-stat"><anvil-component type="Label" name="s_minutes" prop:role='["stat-num"]'></anvil-component><span>minutes sung</span></div>
+        </div>
+      </div>
+
+      <div class="pp-voice-two">
+        <div class="ui-card">
+          <h2>Last two weeks</h2>
+          <anvil-component type="RepeatingPanel" name="days_panel" prop:item_template="PowerPipes.Items.DayBar" prop:role='["pp-days"]'></anvil-component>
+          <anvil-component type="Label" name="days_note" prop:role='["fine-print"]'></anvil-component>
+        </div>
+        <div class="ui-card">
+          <h2>Skills</h2>
+          <anvil-component type="RepeatingPanel" name="skills_panel" prop:item_template="PowerPipes.Items.SkillRow" prop:role='["pp-skills"]'></anvil-component>
+          <p class="fine-print">Your average on recent steps of each kind.</p>
+        </div>
+      </div>
+
+      <section class="pp-section">
+        <h2>Pip's wardrobe</h2>
+        <p class="muted">Stars on the trip unlock new outfits. Pick one and Pip wears it everywhere.</p>
+        <anvil-component type="RepeatingPanel" name="outfits_panel" prop:item_template="PowerPipes.Items.OutfitTile" prop:role='["pp-tiles"]'></anvil-component>
+      </section>
+
+      <section class="pp-section">
+        <h2>Postcards</h2>
+        <p class="muted">Pass every stop in a city and it sends you a postcard.</p>
+        <anvil-component type="RepeatingPanel" name="cards_panel" prop:item_template="PowerPipes.Items.PostcardTile" prop:role='["pp-cards"]'></anvil-component>
+      </section>
+
+      <section class="pp-section">
+        <h2>Badges</h2>
+        <anvil-component type="RepeatingPanel" name="badges_panel" prop:item_template="PowerPipes.Items.BadgeTile" prop:role='["pp-badges"]'></anvil-component>
+      </section>
+
+      <section class="ui-card pp-settings">
+        <h2>Settings</h2>
+        <div class="pp-settings-grid">
+          <label class="ui-field"><span>Names on the pipes</span>
+            <anvil-component type="DropDown" name="names_dd"></anvil-component></label>
+          <label class="ui-field"><span>How close counts</span>
+            <anvil-component type="DropDown" name="tol_dd"></anvil-component></label>
+          <label class="ui-field"><span>Organ while you sing</span>
+            <anvil-component type="DropDown" name="guide_dd"></anvil-component></label>
+          <label class="ui-field"><span>Microphone delay</span>
+            <anvil-component type="DropDown" name="latency_dd"></anvil-component></label>
+        </div>
+        <anvil-component type="CheckBox" name="fold_box" prop:text="Any octave counts (a child and a parent can sing the same tune)"></anvil-component>
+        <anvil-component type="CheckBox" name="board_box" prop:text="Show my first name and stars on the leaderboard"></anvil-component>
+        <p class="fine-print">If Pip always seems a beat late, raise the microphone delay. Bluetooth headphones need the most.</p>
+      </section>
+    </div>
+  </anvil-block>
+</anvil-form>

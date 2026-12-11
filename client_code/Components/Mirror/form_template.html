@@ -1,0 +1,20 @@
+---
+custom_component: true
+events:
+- description: Range mode found a new lowest or highest steady note (MIDI numbers)
+  name: range
+  parameters:
+  - name: low
+  - name: high
+- description: Breath mode finished one held note (seconds)
+  name: breath
+  parameters:
+  - name: seconds
+help_text: |-
+  The practice mirror (pp-stage.js PP.Mirror): live pitch on a scrolling staff with Pip. start(mode) asks for the
+  microphone and returns True or the problem; set_mode("tuner" | "range" | "breath"), set_target(midi), stop().
+toolbox_item:
+  group: PowerPipes
+  title: Pitch mirror
+---
+<div class="pp-mirror"><div class="pp-mirror-in" anvil:dom-node="host"></div></div>

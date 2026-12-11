@@ -1,0 +1,57 @@
+<anvil-form layout="PowerPipes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pp-practice">
+      <div class="ui-page-head">
+        <div>
+          <h1>Practice room</h1>
+          <p class="muted">No levels, no score. Just you, Pip and a live picture of your voice.</p>
+        </div>
+        <anvil-component type="Button" name="warm_button" prop:text="Today's warm-up" prop:role='["btn", "ic-wind"]'></anvil-component>
+      </div>
+      <nav class="ui-tabs">
+        <a href="#practice/tuner" anvil:name="tab_tuner"><i class="ic ic-mic"></i>Pitch mirror</a>
+        <a href="#practice/range" anvil:name="tab_range"><i class="ic ic-music"></i>Find your range</a>
+        <a href="#practice/breath" anvil:name="tab_breath"><i class="ic ic-wind"></i>Breath meter</a>
+      </nav>
+      <div class="pp-practice-grid">
+        <div class="pp-practice-main">
+          <anvil-component type="PowerPipes.Components.Mirror" name="mirror"></anvil-component>
+          <div class="pp-mirror-off" anvil:name="off_box">
+            <anvil-component type="Label" name="off_text" prop:role='["pp-tip"]'></anvil-component>
+            <anvil-component type="Button" name="start_button" prop:text="Turn on the microphone" prop:role='["btn", "btn-primary", "btn-lg", "ic-mic"]'></anvil-component>
+            <anvil-component type="Label" name="mic_error" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
+            <p class="fine-print">Your voice is measured in this browser only. Nothing is recorded or uploaded.</p>
+          </div>
+        </div>
+        <div class="ui-card pp-practice-side">
+          <h2><anvil-component type="Label" name="mode_title"></anvil-component></h2>
+          <anvil-component type="Label" name="mode_text" prop:role='["pp-tip"]'></anvil-component>
+
+          <div anvil:name="tuner_part" class="pp-part">
+            <anvil-component type="Label" name="target_label" prop:role='["pp-target"]'></anvil-component>
+            <div class="ui-row">
+              <anvil-component type="Button" name="down_button" prop:text="Lower" prop:role='["btn", "btn-sm"]'></anvil-component>
+              <anvil-component type="Button" name="hear_button" prop:text="Hear it" prop:role='["btn", "btn-sm", "ic-play"]'></anvil-component>
+              <anvil-component type="Button" name="up_button" prop:text="Higher" prop:role='["btn", "btn-sm"]'></anvil-component>
+            </div>
+          </div>
+
+          <div anvil:name="range_part" class="pp-part">
+            <div class="pp-range-art"><anvil-component type="PowerPipes.Components.Art" name="range_art"></anvil-component></div>
+            <anvil-component type="Label" name="range_label" prop:role='["pp-target"]'></anvil-component>
+            <anvil-component type="Label" name="voice_label" prop:role='["fine-print"]'></anvil-component>
+            <div class="ui-row">
+              <anvil-component type="Button" name="save_range_button" prop:text="Save my range" prop:role='["btn", "btn-primary"]' prop:enabled="false"></anvil-component>
+              <anvil-component type="Button" name="reset_range_button" prop:text="Start over" prop:role='["btn", "btn-sm"]'></anvil-component>
+            </div>
+          </div>
+
+          <div anvil:name="breath_part" class="pp-part">
+            <anvil-component type="Label" name="breath_last" prop:role='["pp-target"]'></anvil-component>
+            <anvil-component type="Label" name="breath_best" prop:role='["fine-print"]'></anvil-component>
+          </div>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

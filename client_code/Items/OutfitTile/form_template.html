@@ -1,0 +1,5 @@
+<button type="button" class="pp-tile pp-outfit" anvil:on-dom:click="self.tile_click">
+  <span class="pp-tile-art"><anvil-component type="PowerPipes.Components.Art" name="pip_art"></anvil-component></span>
+  <anvil-component type="Label" name="name_label" prop:role='["pp-tile-name"]' bind:text="self.item['name']"></anvil-component>
+  <anvil-component type="Label" name="need_label" prop:role='["pp-tile-note"]'></anvil-component>
+</button>

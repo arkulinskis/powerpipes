@@ -1,0 +1,14 @@
+<div class="pp-song">
+  <div class="pp-song-main">
+    <anvil-component type="Label" name="title_label" prop:role='["pp-song-title"]' bind:text="self.item['title']"></anvil-component>
+    <anvil-component type="Label" name="credit_label" prop:role='["fine-print"]' bind:text="self.item['credit']"></anvil-component>
+    <anvil-component type="Label" name="story_label" prop:role='["pp-song-story"]' bind:text="self.item['story']"></anvil-component>
+  </div>
+  <div class="pp-song-side">
+    <div class="pp-song-meta">
+      <anvil-component type="Label" name="level_label" prop:role='["pp-chip"]'></anvil-component>
+      <span class="pp-stars-sm"><anvil-component type="PowerPipes.Components.Art" name="stars_art"></anvil-component></span>
+    </div>
+    <anvil-component type="Button" name="sing_button" prop:text="Sing" prop:role='["btn", "btn-primary", "ic-mic"]'></anvil-component>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+---
+custom_component: true
+help_text: A picture drawn by PowerPipes' art engine (Pip, a postcard, a medal, the range keyboard).
+properties:
+- default_value: ''
+  description: SVG drawn by pp-art.js (pp.art_pip, pp.art_postcard, pp.art_medal, pp.art_range)
+  name: content
+  type: string
+- default_value: ''
+  description: What the picture shows, for screen readers (empty = decoration)
+  name: label
+  type: string
+toolbox_item:
+  group: PowerPipes
+  title: Engine art
+---
+<div class="pp-art"><div class="pp-art-in" anvil:dom-node="host"></div></div>

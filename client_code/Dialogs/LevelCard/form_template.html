@@ -1,0 +1,17 @@
+<div class="ui pp-dlg pp-levelcard">
+  <div class="pp-dlg-art"><anvil-component type="PowerPipes.Components.Art" name="card_art"></anvil-component></div>
+  <anvil-component type="Label" name="where_label" prop:role='["pp-where"]'></anvil-component>
+  <h2 class="dlg-h"><anvil-component type="Label" name="title_label"></anvil-component></h2>
+  <anvil-component type="Label" name="tip_label" prop:role='["pp-tip"]'></anvil-component>
+  <div class="pp-levelcard-facts">
+    <span class="pp-stars-md"><anvil-component type="PowerPipes.Components.Art" name="stars_art"></anvil-component></span>
+    <anvil-component type="Label" name="best_label" prop:role='["fine-print"]'></anvil-component>
+  </div>
+  <anvil-component type="Label" name="steps_label" prop:role='["fine-print"]'></anvil-component>
+  <anvil-component type="Label" name="boss_label" prop:role='["pp-boss-note"]' prop:visible="false"
+    prop:text="Big finale of this city: a whole song, start to finish. Pass it for the city's postcard."></anvil-component>
+  <div class="ui-row end pp-dlg-actions">
+    <anvil-component type="Button" name="close_button" prop:text="Not now" prop:role='["btn", "btn-ghost"]'></anvil-component>
+    <anvil-component type="Button" name="sing_button" prop:text="Sing this stop" prop:role='["btn", "btn-primary", "ic-mic"]'></anvil-component>
+  </div>
+</div>

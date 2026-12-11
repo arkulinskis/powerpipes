@@ -1,0 +1,25 @@
+<anvil-form layout="PowerPipes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap pp-songs">
+      <div class="ui-page-head">
+        <div>
+          <h1>The Songbook</h1>
+          <p class="muted">Thirteen American classics, every one moved into your range. Sing any of them, any time.</p>
+        </div>
+        <div class="ui-seg" role="group" aria-label="How hard">
+          <anvil-component type="Button" name="f_all" prop:text="All" prop:role='["seg", "on"]'></anvil-component>
+          <anvil-component type="Button" name="f_easy" prop:text="Easy" prop:role='["seg"]'></anvil-component>
+          <anvil-component type="Button" name="f_medium" prop:text="Medium" prop:role='["seg"]'></anvil-component>
+          <anvil-component type="Button" name="f_hard" prop:text="Hard" prop:role='["seg"]'></anvil-component>
+        </div>
+      </div>
+      <anvil-component type="RepeatingPanel" name="songs_panel" prop:item_template="PowerPipes.Items.SongRow" prop:role='["pp-song-list"]'></anvil-component>
+      <div class="ui-empty" anvil:name="no_songs">
+        <i class="ic ic-music"></i>
+        <h2>No songs at this level</h2>
+        <p>Try another level above.</p>
+      </div>
+      <p class="fine-print pp-songs-note">Every tune here is traditional or in the public domain. The words are the well-known first verse.</p>
+    </div>
+  </anvil-block>
+</anvil-form>

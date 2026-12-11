@@ -1,0 +1,23 @@
+<div class="ui pp-dlg pp-results">
+  <div class="pp-results-top">
+    <span class="pp-results-pip"><anvil-component type="PowerPipes.Components.Art" name="pip_art"></anvil-component></span>
+    <span class="pp-stars-lg"><anvil-component type="PowerPipes.Components.Art" name="stars_art"></anvil-component></span>
+  </div>
+  <h2 class="dlg-h pp-results-h"><anvil-component type="Label" name="head_label"></anvil-component></h2>
+  <anvil-component type="Label" name="score_label" prop:role='["pp-results-score"]'></anvil-component>
+  <anvil-component type="Label" name="advice_label" prop:role='["pp-tip"]'></anvil-component>
+  <div class="pp-results-facts">
+    <anvil-component type="Label" name="best_label" prop:role='["pp-fact"]'></anvil-component>
+    <anvil-component type="Label" name="streak_label" prop:role='["pp-fact"]'></anvil-component>
+    <anvil-component type="Label" name="total_label" prop:role='["pp-fact"]'></anvil-component>
+  </div>
+  <div class="pp-unlocks" anvil:name="unlocks_box">
+    <anvil-component type="Label" name="unlocks_label" prop:role='["pp-unlock-text"]'></anvil-component>
+  </div>
+  <anvil-component type="Label" name="next_outfit_label" prop:role='["fine-print"]'></anvil-component>
+  <div class="ui-row end pp-dlg-actions">
+    <anvil-component type="Button" name="map_button" prop:text="Map" prop:role='["btn", "btn-ghost", "ic-route"]'></anvil-component>
+    <anvil-component type="Button" name="again_button" prop:text="Sing again" prop:role='["btn"]'></anvil-component>
+    <anvil-component type="Button" name="next_button" prop:text="Next stop" prop:role='["btn", "btn-primary"]'></anvil-component>
+  </div>
+</div>

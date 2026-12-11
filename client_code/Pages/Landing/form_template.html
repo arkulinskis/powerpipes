@@ -1,0 +1,101 @@
+<anvil-form layout="PowerPipes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="page-landing">
+      <section class="lp-hero">
+        <div class="ui-wrap">
+          <div class="lp-hero-copy">
+            <h1>Learn to sing on a road trip <em>across America</em></h1>
+            <p class="lp-lead">Sing into the pipes and Pip the songbird flies on your voice. Hit the notes, earn stars,
+              and drive from Broadway to Hollywood, one city of songs at a time.</p>
+            <div class="lp-cta" anvil:name="guest_cta">
+              <a class="ui-btn primary lg" href="#tour">Start singing, it's free <i class="ic ic-arrow"></i></a>
+              <a class="ui-btn lg" href="#auth/signup">Create an account</a>
+            </div>
+            <div class="lp-cta" anvil:name="member_cta">
+              <a class="ui-btn primary lg" href="#tour">Back on the road <i class="ic ic-arrow"></i></a>
+            </div>
+            <div class="lp-proof">
+              <span><i class="ic ic-check"></i>Free, no ads</span>
+              <span><i class="ic ic-check"></i>Your voice never leaves your device</span>
+              <span><i class="ic ic-check"></i>Play as a guest</span>
+            </div>
+          </div>
+          <div class="lp-stage-wrap">
+            <div class="lp-marquee" aria-hidden="true"><span>Now singing</span><b>Yankee Doodle</b></div>
+            <div class="lp-stage">
+              <anvil-component type="PowerPipes.Components.HeroDemo" name="demo"></anvil-component>
+            </div>
+            <div class="lp-stage-foot">
+              <anvil-component type="Button" name="live_button" prop:text="Sing to Pip yourself" prop:role='["btn", "ic-mic"]'></anvil-component>
+              <anvil-component type="Label" name="live_note" prop:role='["fine-print"]' prop:text="Pip is following a pretend singer. Press the button, allow the microphone, and sing any note."></anvil-component>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section" id="how">
+        <div class="ui-wrap">
+          <div class="lp-head"><h2>How a stop works</h2><p>Every stop on the map is a short lesson you pass by singing. Five to ten minutes a day is enough.</p></div>
+          <div class="lp-steps">
+            <div class="ui-card lp-step"><h3>Listen</h3><p class="muted">The pipe organ plays the phrase while a ghost Pip flies the notes, so you hear and see it first.</p></div>
+            <div class="ui-card lp-step"><h3>Sing it back</h3><p class="muted">Keep Pip inside each glowing pipe. Every tune is moved into your range, so nothing is too high or too low.</p></div>
+            <div class="ui-card lp-step"><h3>Earn your stars</h3><p class="muted">Half the notes earns a star and opens the next stop. Three stars is gold. Stars dress Pip in new outfits.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section lp-trip-section">
+        <div class="ui-wrap">
+          <div class="lp-head"><h2>Eight cities, forty stops</h2><p>Each city teaches one skill and ends with a big finale: a whole song, start to finish.</p></div>
+          <ol class="lp-trip">
+            <li><b>New York</b><span>Broadway Lights: your first notes</span></li>
+            <li><b>Nashville</b><span>Music Row: scales</span></li>
+            <li><b>New Orleans</b><span>Jazz Street: call and answer</span></li>
+            <li><b>Chicago</b><span>Blues Avenue: leaps</span></li>
+            <li><b>Detroit</b><span>Motor City Soul: steady notes and runs</span></li>
+            <li><b>Grand Canyon</b><span>Echo Canyon: singing from memory</span></li>
+            <li><b>Las Vegas</b><span>Neon Showroom: range and power</span></li>
+            <li><b>Hollywood</b><span>Walk of Fame: performing</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="ui-wrap">
+          <div class="lp-head"><h2>More than a tuner</h2></div>
+          <div class="lp-feats">
+            <div class="lp-feature"><i class="ic ic-music"></i><h3>The Songbook</h3><p>Thirteen American classics, from Twinkle Twinkle to the national anthem, to sing any time.</p></div>
+            <div class="lp-feature"><i class="ic ic-mic"></i><h3>Practice room</h3><p>A live pitch mirror, a range finder that names your voice type, and a breath meter.</p></div>
+            <div class="lp-feature"><i class="ic ic-wind"></i><h3>Daily warm-up</h3><p>Humming, sirens and lip trills, different every day, and they keep your streak going.</p></div>
+            <div class="lp-feature"><i class="ic ic-star"></i><h3>Pip's wardrobe</h3><p>Stars unlock nine outfits, from a Nashville hat to a Hollywood crown.</p></div>
+            <div class="lp-feature"><i class="ic ic-trophy"></i><h3>Postcards and badges</h3><p>Finish a city and it mails you a postcard. Eleven badges to collect on the way.</p></div>
+            <div class="lp-feature"><i class="ic ic-headphones"></i><h3>Kind to beginners</h3><p>Any octave counts, you choose how close counts, and nobody else ever hears you.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="ui-wrap">
+          <div class="lp-head"><h2>Questions</h2></div>
+          <div class="lp-faq">
+            <details><summary>Is it free?</summary><p>Yes. Every city, song and practice tool is free, with no ads.</p></details>
+            <details><summary>Is my voice recorded?</summary><p>No. PowerPipes measures the pitch of your voice inside your browser, many times a second, and lets the sound go at once. No audio is recorded, stored or sent to us. Only your scores are saved.</p></details>
+            <details><summary>I can't sing at all. Is this for me?</summary><p>Most of all. Singing in tune is a skill you learn by listening and matching, and that's exactly what each stop practises. The first city starts with a single note.</p></details>
+            <details><summary>Do I need headphones?</summary><p>They help. With headphones the microphone hears only you, not the pipe organ. Without them, turn the organ down in Settings on the Voice page.</p></details>
+            <details><summary>Can children use it?</summary><p>Yes, as guests on a parent's device: the trip is kept in that browser and nothing personal is asked. Accounts are for people 16 and older. A child's voice setting puts the tunes at the right height.</p></details>
+            <details><summary>Does it work on my phone?</summary><p>Yes, in any modern browser that allows the microphone (Chrome, Safari, Edge, Firefox). A quiet room works best.</p></details>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-section">
+        <div class="ui-wrap">
+          <div class="lp-band">
+            <div><h2>The road starts in New York</h2><p>Your first stop takes two minutes. Pip is waiting.</p></div>
+            <a class="ui-btn lg" href="#tour">Start singing</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </anvil-block>
+</anvil-form>

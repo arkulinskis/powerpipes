@@ -1,0 +1,38 @@
+<anvil-form layout="PowerPipes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="pp-play">
+      <div class="pp-play-top">
+        <anvil-component type="Button" name="quit_button" prop:text="Map" prop:role='["btn", "btn-ghost", "btn-sm", "ic-route"]'></anvil-component>
+        <div class="pp-play-title">
+          <h1 class="pp-play-h"><anvil-component type="Label" name="title_label"></anvil-component></h1>
+          <anvil-component type="Label" name="step_label" prop:role='["pp-play-step"]'></anvil-component>
+        </div>
+        <anvil-component type="Button" name="pause_button" prop:text="Pause" prop:role='["btn", "btn-sm", "ic-pause"]'></anvil-component>
+      </div>
+      <div class="pp-play-stage">
+        <anvil-component type="PowerPipes.Components.Stage" name="stage"></anvil-component>
+        <div class="pp-lesson" anvil:name="lesson_box">
+          <span class="pp-lesson-pip"><anvil-component type="PowerPipes.Components.Art" name="lesson_art"></anvil-component></span>
+          <div class="pp-lesson-body">
+            <h2><anvil-component type="Label" name="lesson_title"></anvil-component></h2>
+            <anvil-component type="Label" name="lesson_text" prop:role='["pp-lesson-text"]'></anvil-component>
+            <anvil-component type="Button" name="got_button" prop:text="Got it" prop:role='["btn", "btn-primary"]'></anvil-component>
+          </div>
+        </div>
+        <div class="pp-mic-box" anvil:name="mic_box">
+          <h2>Pip can't hear you yet</h2>
+          <anvil-component type="Label" name="mic_text" prop:role='["pp-tip"]'></anvil-component>
+          <p class="fine-print">Your voice is measured right here in your browser. No sound is recorded or sent anywhere.</p>
+          <div class="ui-row">
+            <anvil-component type="Button" name="mic_retry_button" prop:text="Try again" prop:role='["btn", "btn-primary", "ic-mic"]'></anvil-component>
+            <anvil-component type="Button" name="mic_map_button" prop:text="Back to the map" prop:role='["btn"]'></anvil-component>
+          </div>
+        </div>
+      </div>
+      <div class="pp-play-bar">
+        <anvil-component type="Label" name="phase_label" prop:role='["pp-phase"]'></anvil-component>
+        <span class="pp-play-hint">Headphones help: then Pip hears only you, not the organ.</span>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

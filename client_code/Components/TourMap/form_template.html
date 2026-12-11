@@ -1,0 +1,13 @@
+---
+custom_component: true
+events:
+- description: A stop on the map was clicked or chosen with the keyboard
+  name: pick
+  parameters:
+  - name: key
+help_text: The road-trip map (pp-art.js PP.map) drawn from game.map_data(). draw(data) redraws it; scroll_to_current().
+toolbox_item:
+  group: PowerPipes
+  title: Road-trip map
+---
+<div class="pp-map"><div class="pp-map-in" anvil:dom-node="host"></div></div>

@@ -1,0 +1,37 @@
+---
+custom_component: true
+events:
+- description: A step started (lesson cards included)
+  name: step
+  parameters:
+  - name: index
+  - name: count
+  - name: kind
+  - name: title
+- description: The stage moved to intro, listen, sing, result or done
+  name: phase
+  parameters:
+  - name: phase
+  - name: text
+- description: A lesson step needs its card shown; call next() when the singer is ready
+  name: lesson
+  parameters:
+  - name: title
+  - name: text
+  - name: art
+- description: The level is over
+  name: done
+  parameters:
+  - name: result
+- description: The microphone didn't start (message says why)
+  name: mic_problem
+  parameters:
+  - name: message
+help_text: |-
+  One level on the singing stage (pp-stage.js PP.Stage): pipes scroll in, Pip flies on the singer's voice.
+  start(level, settings, outfit); next() after a lesson; pause(), resume(), retry(), skip(), destroy().
+toolbox_item:
+  group: PowerPipes
+  title: Singing stage
+---
+<div class="pp-stage"><div class="pp-stage-in" anvil:dom-node="host"></div></div>
