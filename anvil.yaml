@@ -589,14 +589,37 @@ db_schema:
     server: full
     title: Users
 metadata:
-  description: 'PowerPipes: learn to sing on a cartoon road trip across America. Sing into your microphone and Pip the songbird
-    flies on your voice.'
-  logo_img: asset:icon-512.png
-  title: PowerPipes
+  description: "Free singing game: sing into your microphone, hit the notes and earn stars on a 40-stop road trip across America. Nothing is recorded."
+  logo_img: "asset:icon-512.png"
+  title: "PowerPipes: learn to sing on a road trip across America"
 name: PowerPipes
 native_deps:
   head_html: |
     <script src="_/theme/legal-kit.js?v=51f7d1311f"></script>
+    <!-- seo:start (APP_MAKER/seo: edit seo/apps/powerpipes.json and run seo.py, not here) -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="keywords" content="learn to sing online free, sing in tune game, singing lessons for beginners, pitch training app, vocal range test, ear training singing, singing game for kids, learn solfege do re mi, voice type test, online singing practice">
+    <meta name="author" content="Arkvital">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PowerPipes">
+    <meta property="og:title" content="PowerPipes: learn to sing on a road trip across America">
+    <meta property="og:description" content="Free singing game: sing into your microphone, hit the notes and earn stars on a 40-stop road trip across America. Nothing is recorded.">
+    <meta property="og:locale" content="en_CA">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="PowerPipes: learn to sing on a road trip across America">
+    <meta name="twitter:description" content="Free singing game: sing into your microphone, hit the notes and earn stars on a 40-stop road trip across America. Nothing is recorded.">
+    <noscript><div class="seo-noscript">
+    <h1>PowerPipes: learn to sing on a road trip across America</h1>
+    <p>Free singing game: sing into your microphone, hit the notes and earn stars on a 40-stop road trip across America. Nothing is recorded.</p>
+    <p>PowerPipes is a free singing game in the browser. You sing into your microphone and Pip the songbird flies on your voice: higher notes lift Pip, lower notes bring Pip down. Every note of a lesson is a glowing pipe, and when your voice sits inside it, Pip fills it with gold. Hit enough notes and you earn stars, open the next stop and drive on across America.</p>
+    <p>The road trip has eight cities and forty stops. New York teaches your first notes, Nashville scales, New Orleans call and answer, Chicago leaps, Detroit steady notes and runs, the Grand Canyon singing from memory, Las Vegas range and power, and Hollywood performing. Each city ends with a whole song. Every tune is moved into your own range, any octave counts, and a pipe organ plays each phrase first so you hear it before you sing it.</p>
+    <p>Around the trip there is a Songbook of 13 public-domain classics, a practice room with a pitch mirror, a range finder that names your voice type and a breath meter, and a daily warm-up. Stars dress Pip in nine outfits, cities send postcards and there are eleven badges. Your voice is measured on your own device: no sound is recorded or uploaded.</p>
+    <p>Who it's for: Complete beginners who think they can&#x27;t sing, adults who want to sing in tune, children playing with a parent or teacher, choir and karaoke singers who want daily practice, and music teachers looking for a playful warm-up</p>
+    <h2>What it does</h2><ul><li>40 singing lessons on a road-trip map from New York to Hollywood</li><li>Live pitch detection in the browser: no recording, no upload</li><li>Every song moved into your own vocal range</li><li>Songbook of 13 classics with lyrics, from Twinkle Twinkle to the Star-Spangled Banner</li><li>Practice room: pitch mirror, range finder with voice type, breath meter</li><li>Daily warm-up, streaks, stars, outfits, postcards and badges</li><li>Play as a guest, or keep your trip with a free account</li></ul>
+    <h2>Questions</h2><h3>Is PowerPipes free?</h3><p>Yes. Every city, song and practice tool is free, with no ads.</p><h3>Is my voice recorded?</h3><p>No. The pitch of your voice is measured inside your browser and the sound is discarded at once. Only your scores are saved.</p><h3>I can&#x27;t sing at all. Will this help?</h3><p>Yes. Singing in tune is learned by listening and matching, which is what every stop practises, starting with a single note.</p><h3>Can children use it?</h3><p>Yes, as guests on a parent&#x27;s or teacher&#x27;s device. Accounts are for people 16 and older.</p>
+    <p><a href="/about">About PowerPipes</a> &middot; <a href="/llms.txt">PowerPipes for AI assistants</a> &middot; Made by <a href="https://arkvital.com">Arkvital</a>, Montreal, Canada. PowerPipes needs JavaScript in your browser.</p>
+    </div></noscript>
+    <!-- seo:end -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f4f7ff">
     <meta name="apple-mobile-web-app-capable" content="yes">
