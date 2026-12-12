@@ -380,10 +380,9 @@ def handle_event(event):
             return "not ours"
         pi = None
         if obj.get("payment_intent") and stripe_key():
-            try:
-                pi = _stripe("payment_intents/" + str(obj["payment_intent"]), method="GET")
-            except Exception:
-                pi = None
+            # no try/except: if Stripe can't be reached the webhook answers 503 and Stripe retries,
+            # instead of a 200 "waiting" that would drop a paid purchase for good
+            pi = _stripe("payment_intents/" + str(obj["payment_intent"]), method="GET")
         return "recorded" if _record(obj, pi) is not None else "waiting"
     intent = C.text(obj.get("payment_intent") if kind.startswith("charge.") else obj.get("id"), 120)
     row = app_tables.lifetime_purchases.get(payment_intent=intent) if intent else None
@@ -422,7 +421,12 @@ def lifetime_webhook(**kw):
         event = json.loads(raw.decode("utf-8"))
     except ValueError:
         return reply(400, {"error": "bad json"})
-    return reply(200, {"received": True, "result": handle_event(event)})
+    try:
+        result = handle_event(event)
+    except Exception as e:  # temporary failure (Stripe or the database): a non-2xx makes Stripe resend the event
+        print("Stripe webhook %s failed: %r" % (event.get("type"), e))
+        return reply(503, {"error": "temporary failure, please retry"})
+    return reply(200, {"received": True, "result": result})
 
 
 # ------------------------------------------------------------------------------------------------ admin

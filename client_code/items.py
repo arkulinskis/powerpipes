@@ -7,12 +7,15 @@
     items.handle_return()                 call once at start-up, before router.start(): finishes #item/<session>
 The server must check too (ItemShop.owns(...)); the page check gives a friendly offer, not security.
 """
+import time
+
 import anvil.server
 from anvil.js import window
 
 from . import state
 
-_s: dict = {"base": None, "who": None}
+_s: dict = {"base": None, "who": None, "retry_at": 0}
+RETRY_SECONDS = 15   # a failed status call is not kept: it is asked again after this many seconds
 _owned: dict = {}   # (code, ref) -> bool, for per-thing products
 
 
@@ -26,14 +29,17 @@ def _who():
 
 def status(refresh=False):
     who = _who()
-    if refresh or _s["base"] is None or who != _s["who"]:
+    stale = _s["retry_at"] and time.time() >= _s["retry_at"]
+    if refresh or stale or _s["base"] is None or who != _s["who"]:
         _s["who"] = who
         _owned.clear()
         try:
             _s["base"] = anvil.server.call("items_status")
+            _s["retry_at"] = 0
         except Exception as e:
             print("items_status failed: %r" % (e,))
-            _s["base"] = {"gate": False, "products": {}}
+            _s["base"] = {"gate": False, "products": {}, "error": True}
+            _s["retry_at"] = time.time() + RETRY_SECONDS   # a passing hiccup must not stick for the whole visit
     return _s["base"]
 
 
@@ -45,7 +51,11 @@ def gate_on():
     return bool(status().get("gate"))
 
 
-def owns(code, ref=None):
+class CheckFailed(Exception):
+    """We couldn't ask the server whether this person owns it (not the same as "doesn't own it")."""
+
+
+def _owns(code, ref=None):
     base = status()
     p = (base.get("products") or {}).get(code) or {}
     if not base.get("gate"):
@@ -56,9 +66,17 @@ def owns(code, ref=None):
     if key not in _owned:
         try:
             _owned[key] = bool(anvil.server.call("items_status", code, ref)["products"][code]["owned"])
-        except Exception:
-            _owned[key] = False
+        except Exception as e:   # not cached: a buyer must never be shown "not yours" because of a hiccup
+            print("items_status(%s) failed: %r" % (code, e))
+            raise CheckFailed(code)
     return _owned[key]
+
+
+def owns(code, ref=None):
+    try:
+        return _owns(code, ref)
+    except CheckFailed:
+        return False
 
 
 def offer(code, ref=None, back=None):
@@ -68,8 +86,12 @@ def offer(code, ref=None, back=None):
 
 
 def gate(code, ref=None, back=None):
-    if owns(code, ref):
-        return True
+    try:
+        if _owns(code, ref):
+            return True
+    except CheckFailed:   # don't offer to sell what they may already have bought
+        state.toast("We couldn't check your purchases just now. Please try again in a moment.", "error")
+        return False
     offer(code, ref, back)
     return False
 

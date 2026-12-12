@@ -14,12 +14,15 @@ Typical use in a Form:
         return
 The server must check too (Lifetime.unlocked(user)); the page check gives a friendly offer, not security.
 """
+import time
+
 import anvil.server
 from anvil.js import window
 
 from . import state
 
-_s: dict = {"status": None, "who": None}
+_s: dict = {"status": None, "who": None, "retry_at": 0}
+RETRY_SECONDS = 15   # a failed status call is not kept: it is asked again after this many seconds
 
 
 def _who():
@@ -33,13 +36,16 @@ def _who():
 
 def status(refresh=False):
     who = _who()
-    if refresh or _s["status"] is None or who != _s["who"]:
+    stale = _s["retry_at"] and time.time() >= _s["retry_at"]
+    if refresh or stale or _s["status"] is None or who != _s["who"]:
         _s["who"] = who
         try:
             _s["status"] = anvil.server.call("lifetime_status")
-        except Exception as e:   # never block the app because of the gate
+            _s["retry_at"] = 0
+        except Exception as e:   # never block the app because of the gate (the server still checks Lifetime.unlocked)
             print("lifetime_status failed: %r" % (e,))
-            _s["status"] = {"gate": False, "unlocked": True, "state": "free", "paid": [], "free": []}
+            _s["status"] = {"gate": False, "unlocked": True, "state": "free", "paid": [], "free": [], "error": True}
+            _s["retry_at"] = time.time() + RETRY_SECONDS   # a passing hiccup must not stick for the whole visit
     return _s["status"]
 
 

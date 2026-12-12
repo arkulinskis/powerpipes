@@ -389,10 +389,8 @@ def handle_event(event):
     if kind == "checkout.session.completed":
         if (obj.get("metadata") or {}).get("sub") != "1" or not obj.get("subscription"):
             return "not ours"
-        try:
-            sub = _stripe("subscriptions/" + str(obj["subscription"]), method="GET")
-        except Exception:
-            return "waiting"
+        # no try/except: a failed fetch answers 503 so Stripe retries (a 200 "waiting" would lose the plan)
+        sub = _stripe("subscriptions/" + str(obj["subscription"]), method="GET")
         return "recorded" if _record(obj, sub) is not None else "waiting"
     if kind in ("customer.subscription.updated", "customer.subscription.deleted"):
         row = app_tables.subscriptions.get(subscription=_text(obj.get("id"), 120))
@@ -427,7 +425,12 @@ def subscription_webhook(**kw):
         event = json.loads(raw.decode("utf-8"))
     except ValueError:
         return reply(400, {"error": "bad json"})
-    return reply(200, {"received": True, "result": handle_event(event)})
+    try:
+        result = handle_event(event)
+    except Exception as e:  # temporary failure (Stripe or the database): a non-2xx makes Stripe resend the event
+        print("Stripe webhook %s failed: %r" % (event.get("type"), e))
+        return reply(503, {"error": "temporary failure, please retry"})
+    return reply(200, {"received": True, "result": result})
 
 
 # ------------------------------------------------------------------------------------------------ admin
