@@ -66,7 +66,7 @@ SEO = {
   ]
  ],
  "free": True,
- "site": "",
+ "site": "https://powerpipes.anvil.app",
  "updated": "2026-12-11",
  "icon": "icon-512.png",
  "colors": {
