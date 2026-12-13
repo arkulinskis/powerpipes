@@ -67,7 +67,7 @@ SEO = {
  ],
  "free": True,
  "site": "https://powerpipes.yourupskill.com",
- "updated": "2026-12-11",
+ "updated": "2026-12-13",
  "icon": "icon-512.png",
  "colors": {
   "bg": "#f4f7ff",
