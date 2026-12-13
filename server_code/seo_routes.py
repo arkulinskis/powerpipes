@@ -66,7 +66,7 @@ SEO = {
   ]
  ],
  "free": True,
- "site": "https://powerpipes.anvil.app",
+ "site": "https://powerpipes.yourupskill.com",
  "updated": "2026-12-11",
  "icon": "icon-512.png",
  "colors": {

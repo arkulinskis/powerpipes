@@ -8,7 +8,7 @@ Forms (Python + HTML templates, a layout, custom components, RepeatingPanels); t
 pipe-organ sound and all drawings are JavaScript engines in `theme/assets/pp-*.js`.
 
 - **App repo:** github.com/arkulinskis/powerpipes (branch `master`). Anvil pulls `master`.
-- **Live:** https://powerpipes.anvil.app.
+- **Live:** https://powerpipes.yourupskill.com.
 - **Feedback:** Prepsto link `86uwmff` ("Submit feedback" in the footer and the account menu).
 
 ## What it does
