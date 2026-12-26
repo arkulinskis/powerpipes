@@ -464,4 +464,22 @@ for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
         continue
     assert need, "%s is callable by anyone: add require_user=True (or list it in PUBLIC in test_server.py)" % name
 
+# two people saving at once: the helpers must let Anvil's TransactionConflict through, or one save is lost silently
+from anvil.tables import TransactionConflict  # noqa: E402
+_common = importlib.import_module("app.common")
+
+
+class _Busy:
+    def get_by_id(self, _): raise TransactionConflict()
+    def __getitem__(self, _): raise TransactionConflict()
+    def __setitem__(self, _, __): raise TransactionConflict()
+
+
+for _fn, _args in (("row_by_id", ("[1,2]",)),):
+    try:
+        getattr(_common, _fn)(_Busy(), *_args)
+    except TransactionConflict:
+        continue
+    raise AssertionError(_fn + " swallows a TransactionConflict")
+
 print("ALL OK (%d server functions)" % len(anvil.server.CALLABLES))
