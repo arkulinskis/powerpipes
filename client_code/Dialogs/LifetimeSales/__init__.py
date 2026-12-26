@@ -10,6 +10,11 @@ ACTIONS = {"held": [("Capture", "capture", "btn-primary"), ("Cancel", "cancel", 
            "paid": [("Refund", "refund", "btn-ghost")], "granted": [("Take back", "revoke", "btn-ghost")]}
 
 
+def _ok(result):
+    """False when the call failed: some apps' state.call answers with a state.FAIL object (which counts as true)."""
+    return bool(result) and result is not getattr(state, "FAIL", None)
+
+
 class LifetimeSales(LifetimeSalesTemplate):
     """Admin: is the gate on, the switches, every purchase with Capture / Cancel / Refund, and free access by email.
     Open it from the Admin page: alert(LifetimeSales(), buttons=[], role="app-dialog", large=True)."""
@@ -20,7 +25,7 @@ class LifetimeSales(LifetimeSalesTemplate):
 
     def load(self):
         d = state.call("admin_lifetime")
-        if not d:
+        if not _ok(d):
             return
         s = d["settings"]
         if not d["key_set"]:
@@ -66,7 +71,7 @@ class LifetimeSales(LifetimeSalesTemplate):
                                                      else " (refund in Stripe)")
             return
         self._armed = None
-        if state.call("admin_lifetime_action", row_id, action):
+        if _ok(state.call("admin_lifetime_action", row_id, action)):
             state.toast({"capture": "Captured: the money is yours.", "cancel": "Hold cancelled.",
                          "refund": "Refunded.", "revoke": "Access taken back.", "sync": "Checked with Stripe."}[action], "ok")
         lifetime.reset()

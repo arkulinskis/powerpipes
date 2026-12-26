@@ -1,4 +1,4 @@
-"""Lifetime access: one $34 payment unlocks the paid features for good (APP_MAKER money round, 2026-11-27).
+"""Lifetime access: one payment (lifetime_config.PRICE) unlocks the paid features for good (APP_MAKER money round, 2026-11-27).
 
 SAME FILE IN EVERY APP (APP_MAKER/template-forms/server_code/Lifetime.py, copied by tools/lifetime_rollout.py).
 What differs per app lives in lifetime_config.py (name, the free and paid lists, fair-use caps).
@@ -9,7 +9,7 @@ Switching on
     Admin -> Lifetime sales has a switch to keep the app free even with the key in place.
 
 Paying (no card details ever touch the app)
-    lifetime_checkout() asks Stripe for a Checkout Session ($34, one payment, card) and sends the buyer there.
+    lifetime_checkout() asks Stripe for a Checkout Session (one payment, card) and sends the buyer there.
     The card is only AUTHORISED (capture_method=manual): Stripe holds the money for up to 7 days.
     Back in the app (#lifetime/<session id>) lifetime_confirm() asks Stripe what happened and records it, so the
     webhook is optional. The buyer has access while the hold is "pending review" (setting unlock="hold"; choose
@@ -24,6 +24,7 @@ Webhook (optional, recommended): Stripe -> <app address>/_/api/lifetime/stripe, 
 Server-side checks in other modules:
     from . import Lifetime
     if not Lifetime.unlocked(user): return C.fail(Lifetime.LOCKED_MESSAGE)
+    Lifetime.unlocked(user, was_free=True)   # a feature that was free before payments: early accounts keep it
     Lifetime.within_cap(user, "scans", used_this_month)   # fair-use caps from lifetime_config.CAPS
 """
 import datetime as dt
@@ -108,6 +109,7 @@ except ImportError:   # an app that has the module but not its config yet: gener
 
 API = "https://api.stripe.com/v1/"
 SETTING = "lifetime"
+SINCE = "lifetime_since"   # when payments were first live (app_settings)
 DEFAULTS = {"off": False, "unlock": "hold", "capture": "manual", "price": 34, "currency": "usd"}
 UNLOCKS = {"hold": ("held", "paid", "granted"), "capture": ("paid", "granted")}
 HOLD_DAYS = 7          # Stripe keeps an online card authorisation for 7 days
@@ -142,6 +144,7 @@ def settings():
     saved = C.get_setting(SETTING) or {}
     if isinstance(saved, dict):
         s.update({k: v for k, v in saved.items() if k in DEFAULTS})
+    s["price"] = cfg("PRICE", DEFAULTS["price"])   # the price lives in the code, never in a saved setting
     if s["unlock"] not in UNLOCKS:
         s["unlock"] = "hold"
     if s["capture"] not in ("manual", "automatic"):
@@ -177,8 +180,33 @@ def _active(row, s):
     return True
 
 
-def unlocked(user=None, s=None):
-    """May this person use the paid features? Always True while the gate is off; admins always."""
+def live_since():
+    """When a LIVE key was first seen (stored once); None with no key or a test key."""
+    if test_mode() or not stripe_key():
+        return None
+    since = C.get_setting(SINCE)
+    if not since:
+        since = C.iso(C.now())
+        C.set_setting(SINCE, since)
+    return since
+
+
+def early(user):
+    """Did this account exist before payments were switched on (first use of a LIVE key)? Such accounts keep every
+    feature that used to be free. With a test key nobody counts as early, so the locks can be tried out."""
+    since = live_since()
+    if user is None or not since:
+        return False
+    try:
+        joined = user["signed_up"]
+    except Exception:
+        joined = None
+    return joined is not None and C.iso(joined) < since
+
+
+def unlocked(user=None, s=None, was_free=False):
+    """May this person use the paid features? Always True while the gate is off; admins always.
+    was_free=True for a feature that was free before payments: accounts from before keep it (see early())."""
     s = s or settings()
     if not gate_on(s):
         return True
@@ -186,6 +214,8 @@ def unlocked(user=None, s=None):
     if user is None:
         return False
     if C.is_admin(user):
+        return True
+    if was_free and early(user):
         return True
     return any(_active(r, s) for r in app_tables.lifetime_purchases.search(user=user))
 
@@ -206,6 +236,8 @@ def lifetime_status():
     s = settings()
     user = anvil.users.get_user()
     on = gate_on(s)
+    if on:
+        live_since()   # also for guests, so the date is right before the next sign-up
     row = purchase_of(user) if on else None
     has = unlocked(user, s)
     if not on:
@@ -218,7 +250,7 @@ def lifetime_status():
         state = "owned"
     else:
         state = "locked"
-    out = {"gate": on, "unlocked": has, "state": state, "price": s["price"], "currency": s["currency"].upper(),
+    out = {"gate": on, "unlocked": has, "early": bool(on and user is not None and early(user)), "state": state, "price": s["price"], "currency": s["currency"].upper(),
            "name": app_name(), "paid": list(cfg("PAID", [])), "free": list(cfg("FREE", [])),
            "caps": dict(cfg("CAPS", {})), "test_mode": on and test_mode(),
            "status": row["status"] if row is not None else None, "admin": C.is_admin(user)}

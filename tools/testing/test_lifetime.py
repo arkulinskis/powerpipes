@@ -114,7 +114,7 @@ def main():
     r = L.lifetime_checkout()
     check(r["ok"] and r["url"].startswith("https://checkout.stripe.com"), "checkout url: %r" % r)
     f = STRIPE["last_checkout"]
-    check(f["line_items[0][price_data][unit_amount]"] == "3400", "34 dollars")
+    check(f["line_items[0][price_data][unit_amount]"] == str(int(round(L.cfg("PRICE", 34) * 100))), "the app's own price")
     check(f["payment_intent_data[capture_method]"] == "manual", "manual capture by default")
     check(f["success_url"].endswith("/#lifetime/{CHECKOUT_SESSION_ID}"), "success url")
     STRIPE["ref"] = f["client_reference_id"]
@@ -183,6 +183,19 @@ def main():
         check(False, "non-admin must be refused")
     except anvil.server.PermissionDenied:
         pass
+    # 9. early accounts keep what was free; newer accounts and test keys don't
+    as_user(admin)
+    L.admin_lifetime_settings({"off": False})
+    anvil.secrets.SECRETS["stripe_secret_key"] = "sk_test_123"
+    old, new = person("old@example.com"), person("new@example.com")
+    old["signed_up"] = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=30)
+    check(not L.unlocked(old, was_free=True), "a test key locks everyone")
+    anvil.secrets.SECRETS["stripe_secret_key"] = "sk_live_123"
+    as_user(None)
+    L.lifetime_status()
+    new["signed_up"] = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=5)
+    check(L.unlocked(old, was_free=True) and not L.unlocked(old), "early accounts keep old features, not new paid ones")
+    check(not L.unlocked(new, was_free=True), "new accounts are not early")
     print("lifetime: ALL OK")
 
 

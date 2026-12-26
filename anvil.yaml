@@ -595,6 +595,8 @@ metadata:
 name: PowerPipes
 native_deps:
   head_html: |
+    <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
+    <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
     <script src="_/theme/legal-kit.js?v=9676df1a26"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/powerpipes.json and run seo.py, not here) -->
     <link rel="canonical" href="https://powerpipes.yourupskill.com/">
@@ -653,7 +655,7 @@ native_deps:
     <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="86uwmff" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=13db977058">
-    <link rel="stylesheet" href="_/theme/app.css?v=3c3a41dba8">
+    <link rel="stylesheet" href="_/theme/app.css?v=198936a849">
     <script src="_/theme/app-kit.js?v=ee7f8498c6"></script>
     <script src="_/theme/pp-audio.js?v=1ebedd6e96"></script>
     <script src="_/theme/pp-art.js?v=1751e29d6d"></script>

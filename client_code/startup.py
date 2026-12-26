@@ -11,7 +11,7 @@ legal.setup(LEGAL_THEME)
 state.set_me(anvil.server.call("get_me"))
 if state.me():
     legal.refresh_soon()
-from . import lifetime  # $34 lifetime gate: free until the App Secret stripe_secret_key is set
+from . import lifetime  # one-time unlock: free until the App Secret stripe_secret_key is set
 lifetime.handle_return()
 from . import subscription  # payments: free until the App Secret stripe_secret_key is set
 subscription.handle_return()

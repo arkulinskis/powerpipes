@@ -54,8 +54,10 @@ def reset():
     _s["status"] = None
 
 
-def unlocked():
-    return bool(status().get("unlocked"))
+def unlocked(was_free=False):
+    """was_free=True: a feature that was free before payments; early accounts keep it (the server checks the same)."""
+    s = status()
+    return bool(s.get("unlocked") or (was_free and s.get("early")))
 
 
 def gate_on():
@@ -72,8 +74,8 @@ def offer(feature=None):
     alert(LifetimeOffer(feature=feature), buttons=[], role="app-dialog")
 
 
-def gate(feature=None):
-    if unlocked():
+def gate(feature=None, was_free=False):
+    if unlocked(was_free):
         return True
     offer(feature)
     return False
