@@ -273,8 +273,8 @@
       if (S.hold) return draw(t, 0);
       if (S.phase === 'ready') { if (S.i < 0) { if (PP.mic.cal && !PP.test.auto && !PP.test.voice) { PP.mic.read(t); drawQuiet(); return; } startStep(0); } }
       else if (S.phase === 'calm') { if (t > (st.seconds || 15)) startStep(S.i + 1); }
-      else if (S.phase === 'intro' && t > 1.1) { if (st.kind === 'calm') { setPhase('calm', ''); return; } if (st.kind === 'free' || st.listen === false || st.kind === 'song') beginSing(); else beginListen(); }
-      else if (S.phase === 'listen' && t > S.listenEnd) beginSing();
+      else if (S.phase === 'intro' && t > 1.1) { if (st.kind === 'calm') { setPhase('calm', ''); return; } if (st.kind === 'free' || st.listen === false || st.kind === 'song') beginSing(); else beginListen(); return; }
+      else if (S.phase === 'listen' && t > S.listenEnd) { beginSing(); return; }   // the clock starts again: this frame's t belongs to the phase before
       else if (S.phase === 'result' && t > (S.line && !opts.demo ? 2.6 : 1.7)) {
         var why = opts.rest && !opts.demo ? PP.rest.check() : '';
         if (why) { S.hold = true; PP.audio.stopAll(); cb('onRest', why, PP.rest.minutes()); return; }

@@ -167,7 +167,7 @@
     function build(ctx) {
       var T = ctx.THREE, k = kit(T), night = dark(), sc = ctx.scene, b = Bag(T); light(ctx, night, 11);
       var wide = el.clientWidth > 900, cam = ctx.camera;
-      function frameIt(w, h) { wide = w > 900; var a = w / h; if (wide) { cam.position.set(-3.1, 3.1, 14); cam.lookAt(-3.1, 2.75, 0); } else { cam.position.set(0, 3.2, Math.max(10.4, 9.4 / a + 3.2)); cam.lookAt(0, 1.75, 0); } cam.updateMatrixWorld(); }
+      function frameIt(w, h) { wide = w > 900; var a = w / h; if (wide) { cam.position.set(-3.1, 3.3, 14); cam.lookAt(-3.1, 1.95, 0); } else { cam.position.set(0, 3.2, Math.max(10.4, 9.4 / a + 3.2)); cam.lookAt(0, 1.75, 0); } cam.updateMatrixWorld(); }
       frameIt(el.clientWidth, el.clientHeight);
       // land: a wide meadow, hills behind it, the road from the front to the horizon
       var green = night ? '#2c5a55' : '#8fce7c', g2 = night ? '#24504f' : '#76bd70', g3 = night ? '#1e4550' : '#5fab6d';
@@ -178,7 +178,7 @@
       for (var d = 0; d < 34; d++) strip(T, b, road, 0.09, 0.05, '#ffd76a', d / 34, d / 34 + 0.014, 2);
       for (var t = 0; t < 26; t++) { var a = t * 2.4, tx = Math.cos(a) * (9 + t * 0.6) + 2, tz = -5 - Math.abs(Math.sin(a)) * 8; if (Math.abs(tx - 3) < 3.6 && tz > -8) continue; b.add(k.cyl, '#8a5a2b', [tx, 0.25, tz], null, [0.09, 0.5, 0.09]).add(k.cone, t % 3 ? g3 : g2, [tx, 1.0, tz], null, [0.5, 1.3, 0.5]); }
       var land = b.mesh(k.paint); land.castShadow = false; sc.add(land);
-      [['ny', -2.7, -9.6, 0.8, 0.25], ['gc', 11.6, -7.6, 1.05, -0.3], ['hw', 6.4, -10.8, 0.72, -0.1], ['na', -14.6, -8.4, 0.85, 0.35]].forEach(function (c) { var q = Bag(T); CITY[c[0]](k, q); var m = q.mesh(k.paint); m.position.set(c[1], 0, c[2]); m.scale.setScalar(c[3]); m.rotation.y = c[4]; sc.add(m); });
+      [['ny', -2.7, -9.6, 0.8, 0.25], ['gc', 11.6, -7.6, 1.05, -0.3], ['hw', 6.4, -10.8, 0.72, -0.1]].forEach(function (c) { var q = Bag(T); CITY[c[0]](k, q); var m = q.mesh(k.paint); m.position.set(c[1], 0, c[2]); m.scale.setScalar(c[3]); m.rotation.y = c[4]; sc.add(m); });
       // the pipes
       var pipes = REL.map(function (_, i) {
         var h = H(i), m = new T.MeshStandardMaterial({ color: ['#d7263d', '#fff8ec', '#2f5fe0'][i % 3], roughness: 0.34, metalness: 0.12 }), g = new T.Group(), body = new T.Mesh(pipeGeo(T, h, 0.36), m); body.castShadow = body.receiveShadow = true; body.userData.i = i; g.add(body);
@@ -252,8 +252,8 @@
       // name boards on posts
       data.cities.forEach(function (c, ci) {
         var cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; var g = cv.getContext('2d'); g.fillStyle = '#c8102e'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#ffffff'; g.fillRect(9, 9, 494, 110); g.fillStyle = '#14204a'; g.font = '400 66px "Lilita One", Nunito, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c.city, 256, 68, 470);
-        var tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4; var s = new T.Mesh(new T.PlaneGeometry(2.5, 0.62), new T.MeshBasicMaterial({ map: tex })); s.position.set(ci * GAP - 2.3, 1.42, 1.2); s.rotation.y = 0.12; s.userData.key = c.key; sc.add(s); ctx.pickables.push(s);
-        var p = Bag(T).add(k.cyl, '#9aa3b8', [ci * GAP - 2.3, 0.56, 1.15], null, [0.05, 1.12, 0.05]).mesh(k.paint); sc.add(p);
+        var tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4; var s = new T.Mesh(new T.PlaneGeometry(2.5, 0.62), new T.MeshBasicMaterial({ map: tex })); s.position.set(ci * GAP + 2.7, 1.42, 1.2); s.rotation.y = -0.1; s.userData.key = c.key; sc.add(s); ctx.pickables.push(s);
+        var p = Bag(T).add(k.cyl, '#9aa3b8', [ci * GAP + 2.7, 0.56, 1.15], null, [0.05, 1.12, 0.05]).mesh(k.paint); sc.add(p);
       });
       // one little pipe a stop: gold = passed, red = open, grey = still ahead
       var total = N * 5, pg = pipeGeo(T, 0.7, 0.16), pm = new T.MeshStandardMaterial({ roughness: 0.4, metalness: 0.1 }), pipes = new T.InstancedMesh(pg, pm, total), mt = new T.Matrix4(); pipes.castShadow = true; sc.add(pipes);

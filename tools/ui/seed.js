@@ -21,7 +21,27 @@
     const tick = $('.au-card input[type=checkbox]'); if (tick && !tick.checked) tick.click();
     $$('.anvil-role-btn-block button').find((b) => /Create account/.test(b.textContent)).click();
     await until(() => location.hash === '#tour' && window.UI_READY, 'tour', 60000);
-    window.SEED = { home: '#tour' };
+    // a teacher's homework, joined and sung once by a pretend student on this device
+    async function go(hash, ready) { if (location.hash !== hash) window.UI_READY = false; location.hash = hash; await until(() => window.UI_READY && location.hash === hash && ready(), hash, 40000); await sleep(300); }
+    const press = async (text, box) => { const b = await until(() => $$((box || '') + ' button').find((x) => x.textContent.trim() === text && x.offsetParent), 'button ' + text); b.click(); return b; };
+    window.PP.test.mute = true;
+    await go('#teach', () => $('.ppn-teach'));
+    await press('New homework');
+    type($('.ppn-new input[placeholder="Week 3 scales"]'), 'Week 3 scales'); type($('.ppn-new textarea'), 'Slow and light. Stop when it feels tight.');
+    await press('Make the homework');
+    await until(() => window.UI_READY && /^#teach\/./.test(location.hash) && $('.anvil-role-ppn-bigcode'), 'the homework page', 40000);
+    const teachone = location.hash, code = $('.anvil-role-ppn-bigcode').textContent.trim().replace(/\W/g, '');
+    await go('#homework/' + code, () => $('.ppn-sheet'));
+    type($('.ppn-join input'), 'Nia'); $('.ppn-join button').click();
+    await until(() => window.UI_READY && $('.ppn-mine-box') && $('.ppn-mine-box').offsetParent, 'joined', 40000);
+    window.PP.test.auto = true; window.PP.test.speed = 2.5;
+    $('.ppn-go button').click();
+    const end = Date.now() + 120000;
+    while (!$('.pp-dlg.ppn-line .pp-sv-sum') && Date.now() < end) { const got = $$('.pp-lesson button, .pp-voicepick button').find((b) => /Got it|Higher voice/.test(b.textContent) && b.offsetParent); if (got) got.click(); await sleep(250); }
+    if (!$('.pp-dlg.ppn-line .pp-sv-sum')) throw new Error('homework: no results');
+    const text = $('.pp-dlg.ppn-line').textContent;
+    window.PP.test.auto = false; window.PP.test.speed = 1;
+    window.SEED = { home: '#tour', teachone: teachone, homework: '#homework/' + code, results: text.replace(/\s+/g, ' ').slice(0, 300) };
     return window.SEED;
   } catch (e) {
     return { error: String(e && e.message || e) };

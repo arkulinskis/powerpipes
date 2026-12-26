@@ -52,7 +52,7 @@ class TeachOne(TeachOneTemplate):
             lines = homework.note_lines(notes)
             self.class_keys.content = str(window.PP.art.keys(json.dumps(notes)))
             self.class_keys.label = "Piano with the class's notes"
-            self.class_label.text = "\n".join(lines) if lines else "Every note landed."
+            self.class_label.text = "\n".join(lines) if lines else "No weak spots: every note landed at least 8 times in 10."
 
     @handle("copy_button", "click")
     def copy_button_click(self, **event_args):

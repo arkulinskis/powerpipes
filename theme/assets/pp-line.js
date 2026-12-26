@@ -160,7 +160,7 @@
       })();
     }
     function btn(text, fn, cls) { var b = el('button', 'pp-sv-btn ' + (cls || ''), text); b.type = 'button'; b.addEventListener('click', fn); return b; }
-    if (steps.length > 1) steps.forEach(function (s, i) { tabs.appendChild(btn(s.title || 'Step ' + (i + 1), function () { stop(); show(i); }, 'tab')); });
+    if (steps.length > 1) steps.forEach(function (s, i) { tabs.appendChild(btn((/key (\d+) of/i.exec(s.title || '') || []).length ? 'Key ' + /key (\d+) of/i.exec(s.title)[1] : s.title || 'Step ' + (i + 1), function () { stop(); show(i); }, 'tab')); });
     bar.appendChild(btn('Hear the notes', function () { run(function (c, base) { c.st.notes.forEach(function (n) { PP.audio.note(n.m, base + n.t0 - c.t0, n.t1 - n.t0 - 0.04, 0.28, n.g); }); }); }));
     bar.appendChild(btn('Hear your line', function () { run(function (c, base) { PP.audio.line(c.st.sung.map(function (p) { return [p[0] - (c.st.latency || 0) - c.t0, p[1]]; }), base); }); }));
     bar.appendChild(btn('Stop', stop));

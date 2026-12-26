@@ -111,11 +111,11 @@ def leave(code):
 
 
 def note_lines(notes, limit=6):
-    """["E4: 2 of 6, often stays low", ...] for the notes that need work, worst first."""
-    bad = [n for n in notes if n["good"] < n["n"]]
+    """["E4: 2 of 6. Misses: stays low", ...] for the notes that land less than 8 times in 10, worst first."""
+    bad = [n for n in notes if n["good"] < 0.8 * n["n"]]
     bad.sort(key=lambda n: (n["good"] / float(n["n"]), -n["n"]))
     out = []
     for n in bad[:limit]:
         why = KIND_WORDS.get(n.get("kind") or "")
-        out.append("%s: %d of %d%s" % (pp.letter(n["m"]), n["good"], n["n"], (", often " + why if why != "not heard" else ", often not heard") if why else ""))
+        out.append("%s: %d of %d%s" % (pp.letter(n["m"]), n["good"], n["n"], ". Misses: " + why if why else ""))
     return out

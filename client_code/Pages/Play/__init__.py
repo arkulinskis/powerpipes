@@ -8,8 +8,8 @@ from ...Dialogs.VoicePick import VoicePick
 from ... import game, homework, pp, router, state
 
 BACK = {"song": ("songs",), "harm": ("songs",), "slide": ("practice", "slides"), "mel": ("teach",), "duo": ("duet",)}
-WHY = {"top": ("Your high notes are getting tired", "The last notes near the top of your range didn't land. That happens to every voice after a while."),
-       "jumps": ("Your voice is jumping a little", "The pitch jumped away and back several times while you held a note. A tired voice does that."),
+WHY = {"top": ("The high notes keep missing", "Several notes near the top of your range didn't land. A tired voice does that, and so do songs that sit too high: Find my range can lower them."),
+       "jumps": ("Your pitch keeps jumping", "It jumped away and back several times while you held a note. A tired voice can do that."),
        "time": ("Time for a break?", "You have been singing for a good while without one.")}
 
 
@@ -25,6 +25,8 @@ class Play(PlayTemplate):
         self.kind = self.key.split(":")[0]
         self.job = game.job(self.key)
         self._started = False
+        self._here = True
+        self._dialog: list = []
         self._lv: dict = {}
         self._quit_text()
         for box in (self.lesson_box, self.mic_box, self.rest_box, self.rec_badge):
@@ -37,7 +39,16 @@ class Play(PlayTemplate):
                                  "mel": "Studio", "duo": "Duet"}.get(self.kind, "Map")
 
     def leave(self):
+        self._here = False
         self.stage.destroy()
+        for d in self._dialog:   # the Back button with the results open: close them, the page is gone
+            d.raise_event("x-close-alert", value=None)
+
+    def _ask(self, form):
+        self._dialog = [form]
+        choice = alert(form, buttons=[], role="app-dialog", dismissible=False, large=True)
+        self._dialog = []
+        return choice
 
     def _back(self):
         if self.kind == "hw":
@@ -216,7 +227,9 @@ class Play(PlayTemplate):
             text = "%d%% of the notes. This attempt was not sent." % pct
             if sent:
                 text = "%d%% of the notes. Attempt %d is with your teacher: the score and the notes, no sound." % (pct, sent["tries"])
-        choice = alert(LineResult(self._lv, result, text, ways, rec if code else None, code), buttons=[], role="app-dialog", dismissible=False, large=True)
+        choice = self._ask(LineResult(self._lv, result, text, ways, rec if code else None, code))
+        if not self._here:
+            return
         if choice == "again":
             self._start()
         elif choice == "swap":
@@ -231,7 +244,9 @@ class Play(PlayTemplate):
             return
         if rec is not None:
             self._keep(rec, r)
-        choice = alert(Results(r, self._lv, result.get("lines")), buttons=[], role="app-dialog", dismissible=False, large=True)
+        choice = self._ask(Results(r, self._lv, result.get("lines")))
+        if not self._here:
+            return
         if choice == "again":
             self._start()
         elif choice == "record":
