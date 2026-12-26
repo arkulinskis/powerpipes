@@ -15,7 +15,7 @@ import random
 
 import anvil.server
 
-CONTENT_VERSION = "2026-12-11b"
+CONTENT_VERSION = "2026-12-26a"
 SOLFA = {"d": 0, "di": 1, "ra": 1, "r": 2, "ri": 3, "me": 3, "m": 4, "f": 5, "fi": 6, "se": 6, "s": 7, "si": 8, "le": 8,
          "l": 9, "li": 10, "te": 10, "t": 11}
 
@@ -129,8 +129,8 @@ SONGS: dict = {
     "clementine": dict(title="Oh My Darling, Clementine", level="Medium", bpm=108,
                        credit="American western ballad, usually credited to Percy Montrose, 1884.",
                        story="A comic ballad about a miner's daughter in the California Gold Rush.",
-                       notes="d:.75 d:.25 d s, m:.75 m:.25 m d d:.75 m:.25 s:1.5 s:.5 f m r:3 r:.75 m:.25 f f "
-                             "m:.75 r:.25 m d d:.75 m:.25 r:1.5 s,:.5 t, r d:3",
+                       notes="d:.75 d:.25 d s, m:.75 m:.25 m d d:.75 m:.25 s s f:.5 m:.5 r:2 r:.75 m:.25 f f m:.75 r:.25 "
+                             "m d d:.75 m:.25 r s, t,:.5 r:.5 d:2",
                        lyrics="Oh my dar- ling, oh my dar- ling, oh my dar- ling, Clem- en- tine, thou art lost and "
                               "gone for- ev- er, dread- ful sor- ry, Clem- en- tine."),
     "birthday": dict(title="Happy Birthday to You", level="Medium", bpm=100,
@@ -176,6 +176,72 @@ def SONG(key, title=None):
     s = SONGS[key]
     return {"kind": "song", "title": title or s["title"], "bpm": s["bpm"], "song": key,
             "notes": parse(s["notes"], s["lyrics"])}
+
+
+# ---------------------------------------------------------------------------------------------- the harmony stops
+# A second voice for eight tunes, written note against note. The rules (tools/testing/test_server.py checks every note):
+# it belongs to the chord under it, it is three to nine semitones from the tune, and never the same note or an octave of
+# it, so hearing the tune through the speakers can never score. One chord name a sung note.
+CHORDS = {"C": (0, 4, 7), "F": (5, 9, 0), "G": (7, 11, 2), "G7": (7, 11, 2, 5)}
+HARMONY: dict = {
+    "twinkle": dict(city="ny",
+        notes="m m m m f f m:2 d d d d t, t, m:2 m m r r d d t,:2 m m r r d d t,:2 m m m m f f m:2 d d d d t, "
+              "t, s,:2",
+        chords="C C C C F F C F F C C G G C C C G7 G7 C C G C C G7 G7 C C G C C C C F F C F F C C G G C"),
+    "mary": dict(city="na",
+        notes="s, s, s, s, s, s, s,:2 t, t, t,:2 d d d:2 d s, s, s, d d d d t, t, t, t, s,:4",
+        chords="C C C C C C C G G G C C C C C C C C C C C G G G G C"),
+    "sleeping": dict(city="no",
+        notes="s, s, s, s, s, s, s, s, d d d:2 d d m:2 m:.5 m:.5 m:.5 d:.5 d m m:.5 m:.5 m:.5 d:.5 s, m, m, r, "
+              "m,:2 m, r, m,:2",
+        chords="C C C C C C C C C C C C C C C C C C C C C C C C C C C G C C G C"),
+    "row": dict(city="ch",
+        notes="m,:1.5 m,:1.5 m, s,:.5 s,:1.5 s, s,:.5 d d:.5 m:3 m:.5 m:.5 m:.5 m:.5 m:.5 m:.5 d:.5 d:.5 d:.5 "
+              "s,:.5 s,:.5 s,:.5 t, r:.5 d t,:.5 s,:3",
+        chords="C C C C C C C C C C C C C C C C C C C C C C G7 G7 C G7 C"),
+    "macdonald": dict(city="de",
+        notes="m, m, m, m, f, f, m,:2 s, s, s, s, m,:3 m, m, m, m, m, f, f, m,:2 s, s, s, s, s,:3",
+        chords="C C C C F F C C C G G C C C C C C F F C C C G G C"),
+    "clementine": dict(city="gc",
+        notes="m,:.75 m,:.25 m, m, s,:.75 s,:.25 s, s, s,:.75 d:.25 d d d:.5 d:.5 t,:2 t,:.75 t,:.25 r r d:.75 "
+              "s,:.25 s, s, s,:.75 s,:.25 t, t, s,:.5 s,:.5 s,:2",
+        chords="C C C C C C C C C C C C C C G G G G7 G7 C C C C C C G G G G C"),
+    "birthday": dict(city="lv",
+        notes="m,:.75 m,:.25 m, m, m, r,:2 r,:.75 r,:.25 r, r, s, m,:2 m,:.75 m,:.25 d d s, s, f,:2 l,:.75 "
+              "l,:.25 s, s, s, s,:2",
+        chords="C C C C C G G G G G G C C C C C C G F F F C C G C"),
+    "ode": dict(city="hw",
+        notes="d d d m m r d t, s, s, s, s, s,:1.5 s,:.5 t,:2 d d d m m r d t, s, s, s, s, s,:1.5 s,:.5 s,:2",
+        chords="C C C C C G7 C G C C C C C C G C C C C C G7 C G C C C C G C C"),
+}
+HARMONY_ORDER = ["twinkle", "mary", "sleeping", "row", "macdonald", "clementine", "birthday", "ode"]
+
+
+def _half(notes):
+    """The first phrase: up to the long note nearest the middle (at most 14 sung notes)."""
+    n = min(14, max(6, len(notes) // 2))
+    best = n
+    for i in range(max(4, n - 4), min(len(notes), n + 1)):
+        if notes[i - 1][1] >= 1.5:
+            best = i
+    return notes[:best]
+
+
+def harmony_steps(key):
+    s, h = SONGS[key], HARMONY[key]
+    part = parse(h["notes"], s["lyrics"])
+    tune = [[n[0], n[1]] for n in parse(s["notes"])]
+    return [
+        L("The second voice", "The organ sings the tune you know. You sing the other part: the red and white pipes. The "
+          "tune is the thin blue line. Put on headphones, so Pip hears you and not the organ.", "listen"),
+        {"kind": "scale", "title": "Your part on its own", "bpm": s["bpm"], "notes": _half(part)},
+        {"kind": "harmony", "title": s["title"], "bpm": s["bpm"], "song": key, "notes": part, "tune": tune},
+    ]
+
+
+def harmony_level(key):
+    return {"key": "harm:" + key, "title": SONGS[key]["title"] + ", second voice", "region": HARMONY[key]["city"], "n": 0,
+            "boss": False, "tip": "Sing the second voice while the organ holds the tune.", "steps": harmony_steps(key)}
 
 
 # ---------------------------------------------------------------------------------------------- the trip
@@ -378,29 +444,48 @@ WARM_ECHOES = ["d m s m d:2", "s f m r d:2", "d r m s:2 m:2", "d s, d m s:2", "m
                "d:.5 r:.5 m:.5 d:.5 s:2", "l s m r d:2"]
 
 
+def CALM(title, text, seconds, breath=False):
+    """A timed step without the microphone."""
+    return {"kind": "calm", "title": title, "text": text, "seconds": seconds, "breath": breath}
+
+
+LOOSE = [("Loosen up", "Roll your shoulders back three times. Let your jaw hang and yawn once."),
+         ("Shake it out", "Shake your hands and arms, then let your shoulders drop. Unclench your teeth."),
+         ("Stand tall", "Feet a little apart, knees soft. Turn your head slowly left, then right.")]
+WARM_SCALES = ["d r m f s f m r d:2", "s f m r d:2", "d m r f m s f r d:2", "d r m r d m s m d:2"]
+
+
 def warmup(day):
-    """Five minutes, different every day (seeded by the date): siren, scale in two keys, a hold, an echo."""
+    """About five minutes, a little different every day (seeded by the date): loosen, breathe, hum, lip-trill slides, one
+    pattern climbing by half steps, a long note, two echoes, a sip of water. Gentle first, never high or loud."""
     rnd = random.Random(str(day))
-    shift = rnd.choice([0, 1, 2])
-    up = [n for n in ["d", "r", "m", "f", "s", "f", "m", "r"]]
 
     def moved(notes, k):
-        out = []
-        for n in parse(notes):
-            out.append([None if n[0] is None else n[0] + k, n[1], n[2], None if n[3] is None else n[3] + k])
-        return out
-    sc = " ".join(up) + " d:2"
+        return [[None if n[0] is None else n[0] + k, n[1], n[2], None if n[3] is None else n[3] + k] for n in parse(notes)]
+    a, b = rnd.choice(LOOSE), rnd.choice(["Hum with your lips just touching. Feel it buzz in your nose.",
+                                          "Hum as if something tastes good. Soft is right."])
+    sc, ec = rnd.choice(WARM_SCALES), rnd.sample(WARM_ECHOES, 2)
     steps = [
-        L("Today's warm-up", "Five minutes that wake your voice up: a siren, a scale in two keys, one long note and a "
-          "surprise echo. Singing it counts for your streak.", "siren"),
-        SLIDE("s,>s:3 s>s,:3", 60, "Siren"),
-        {"kind": "scale", "title": "Scale", "bpm": 92, "notes": moved(sc, shift)},
-        {"kind": "scale", "title": "Scale, one step higher", "bpm": 96, "notes": moved(sc, shift + 2)},
-        BREATH(rnd.choice([6, 8, 10]), rnd.choice(["d", "m", "s"]), None),
-        ECHO(rnd.choice(WARM_ECHOES), 92, "Surprise echo"),
+        CALM(a[0], a[1], 20),
+        CALM("Breathe low", "Hand on your belly. In through the nose while Pip grows, out on a soft \"sss\" while Pip shrinks.", 44, True),
+        dict(HOLD("d:4 -:1 r:4 -:1 d:4", 76, "Hum three notes"), text=b),
+        dict(SLIDE("d>s:3 s>d:3", 66, "Lip-trill slide"), text="Blow through loose lips, \"brrr\", and glide up and down. A soft \"ooh\" works too."),
+        dict(SLIDE("s>d:2 d>s:2 s>d:2", 66, "Little siren"), text="A quiet \"wee-ooh\", like a toy fire engine far away."),
     ]
-    return {"key": "warmup", "title": "Daily warm-up", "region": "", "n": 0, "boss": False,
-            "tip": "Five minutes, new every day.", "steps": steps}
+    for k in range(5):
+        st = {"kind": "scale", "title": "Pattern %d of 5" % (k + 1), "bpm": 100, "notes": moved(sc, k),
+              "text": "The same pattern, a half step higher each time. Light at the top."}
+        if k:
+            st["listen"] = False
+        steps.append(st)
+    steps += [
+        dict(BREATH(rnd.choice([6, 8]), rnd.choice(["d", "m"]), None), text="One easy note. Let the air out slowly."),
+        dict(ECHO(ec[0], 92, "Echo one"), text="Listen, then answer from memory."),
+        dict(ECHO(ec[1], 92, "Echo two"), text="Listen, then answer from memory."),
+        CALM("A sip of water", "That's it. Your voice is awake. Drink a little before the first song.", 12),
+    ]
+    return {"key": "warmup", "title": "Warm-up of the day", "region": "", "n": 0, "boss": False,
+            "tip": "Five gentle minutes, new every day.", "steps": steps}
 
 
 CITIES: dict = {"ny": ("New York", "NY"), "na": ("Nashville", "TN"), "no": ("New Orleans", "LA"), "ch": ("Chicago", "IL"),
@@ -417,8 +502,10 @@ def all_content():
         s = SONGS[k]
         lo, hi = rel_range([SONG(k)])
         songs.append({"key": k, "title": s["title"], "level": s["level"], "bpm": s["bpm"], "credit": s["credit"],
-                      "story": s["story"], "span": hi - lo, "notes": len(parse(s["notes"]))})
-    return {"version": CONTENT_VERSION, "regions": regions, "order": ORDER, "songs": songs}
+                      "story": s["story"], "span": hi - lo, "notes": len(parse(s["notes"])), "lo": lo, "hi": hi,
+                      "harmony": k in HARMONY})
+    return {"version": CONTENT_VERSION, "regions": regions, "order": ORDER, "songs": songs,
+            "harmony": [{"key": k, "title": SONGS[k]["title"], "city": HARMONY[k]["city"]} for k in HARMONY_ORDER]}
 
 
 _CACHE: dict = {}
@@ -437,12 +524,15 @@ def get_content(have_version=None):
 
 @anvil.server.callable
 def get_level(key, day=None):
-    """One playable level: a trip stop, a song ("song:<key>") or today's warm-up ("warmup")."""
+    """One playable level: a trip stop, a song ("song:<key>") a second voice ("harm:<key>") or today's
+    warm-up ("warmup")."""
     key = str(key or "")
     if key in LEVELS:
         lv = LEVELS[key]
     elif key.startswith("song:") and key[5:] in SONGS:
         lv = song_level(key[5:])
+    elif key.startswith("harm:") and key[5:] in HARMONY:
+        lv = harmony_level(key[5:])
     elif key == "warmup":
         d = str(day or dt.date.today().isoformat())[:10]
         lv = warmup(d)

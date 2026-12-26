@@ -6,6 +6,11 @@
      level = {key, title, scene, do (MIDI of "do"), steps: [{kind, title, text, bpm, notes: [[rel, beats, lyric, glideTo]], ...}]}
      opts  = {names: solfege|letters|off, tol (cents), fold (any octave counts), guide (0..1), latency (s), outfit,
               demo (loops, no scoring callbacks), voiceFn (t -> midi), onStep, onPhase, onLesson, onDone, onMic}
+     calm = a timed step without the microphone (stretch, breathe), harmony = you sing the second voice (step.notes) while the
+     organ holds the tune (step.tune); the tune can never score, because no note of the two parts is the same (or an octave).
+     More opts: record (keep the takes of song steps: api.takes()), backing {buffer, gain, shift} (a friend's part instead of
+     the organ), quiet (Quiet house mode), high (the singer's top note), rest (suggest breaks -> onRest(reason)), marks.
+     Every sung step leaves its line (PP.line reads it): api.lines().
    PP.Mirror(host, opts)  live pitch on a scrolling staff: modes tuner (with a target note), range (lowest/highest
      steady notes) and breath (how long one note is held). Callbacks onRange(low, high), onBreath(seconds).
    Times come from performance.now() scaled by PP.test.speed, and the organ is scheduled on the AudioContext clock. */
@@ -110,7 +115,7 @@
     var S = {
       i: -1, phase: 'ready', t0: now(), notes: [], step: null, lo: 60, hi: 72, paused: false, raf: 0, over: false,
       scores: [], trail: [], parts: [], pipY: null, pipVy: 0, banner: '', bannerT: 0, startedAt: now(), voiced: 0,
-      breathHeld: 0, breathBest: 0, freeSpan: [99, 0], last: 0, combo: 0, hitT: 0
+      breathHeld: 0, breathBest: 0, freeSpan: [99, 0], last: 0, combo: 0, hitT: 0, sung: [], lines: [], takes: [], hold: false, leakN: 0, leakHit: 0, leak: false
     };
     var doMidi = level['do'] || 60, names = opts.names || 'solfege', tol = (opts.tol || 60) / 100, fold = opts.fold !== false;
     var latency = opts.latency == null ? 0.12 : opts.latency, guide = opts.guide == null ? 0.5 : opts.guide;
@@ -121,6 +126,7 @@
 
     // ---- building a step's timeline
     function build(step) {
+      var st0 = step;
       var spb = 60 / (step.bpm || 80), t = 0, list = [];
       var lead = step.kind === 'breath' || step.kind === 'free' ? 0.6 : Math.max(1.6, spb * 4);
       (step.notes || []).forEach(function (n) {
@@ -134,7 +140,20 @@
       var pad = Math.max(2, (12 - (hi - lo)) / 2);
       S.lo = Math.floor(lo - pad); S.hi = Math.ceil(hi + pad);
       S.lead = lead; S.spb = spb; S.end = lead + t + 0.7;
+      S.tune = [];
+      if (st0.tune) { t = 0; st0.tune.forEach(function (n) { var dur = (n[1] || 1) * spb; if (n[0] != null) S.tune.push({ m: doMidi + n[0], g: null, t0: lead + t, t1: lead + t + dur }); t += dur; }); }
       return list;
+    }
+    function tuneAt(t) { for (var k = 0; k < S.tune.length; k++) if (t >= S.tune[k].t0 && t < S.tune[k].t1) return S.tune[k].m; return 0; }
+    // seconds a step takes, listening included (the warm-up shows the minutes left)
+    function lengthOf(st) {
+      if (st.kind === 'lesson') return 0;
+      if (st.kind === 'calm') return 1.1 + (st.seconds || 15);
+      if (st.kind === 'breath') return 5.9 + (st.goal || 8);
+      if (st.kind === 'free') return 6;
+      var spb = 60 / (st.bpm || 80), t = 0; (st.notes || []).forEach(function (n) { t += (n[1] || 1) * spb; });
+      var one = Math.max(1.6, spb * 4) + t + 0.7;
+      return 3.3 + one * (st.kind === 'song' || st.listen === false ? 1 : 2);
     }
     function targetAt(t) {
       for (var k = 0; k < S.notes.length; k++) {
@@ -157,7 +176,8 @@
       if (i >= level.steps.length) return finish();
       var st = S.step = level.steps[i];
       S.notes = build(st);
-      if (!opts.demo) cb('onStep', i, level.steps.length, st.kind, st.title || '', st.text || '');
+      var left = 0; for (var k = i; k < level.steps.length; k++) left += lengthOf(level.steps[k]);
+      if (!opts.demo) cb('onStep', i, level.steps.length, st.kind, st.title || '', st.text || '', Math.round(left));
       if (st.kind === 'lesson') { setPhase('lesson'); cb('onLesson', st.title || '', st.text || '', st.art || ''); return; }
       setPhase('intro', st.title || '');
     }
@@ -177,11 +197,12 @@
       S.notes.forEach(function (n) { n.hit = 0; n.tot = 0; n.score = 0; });
       scheduleNotes(S.notes, 0.3);
       S.listenEnd = S.end;
+      if (S.tune.length) scheduleNotes(S.tune, 0.12);
     }
     function beginSing() {
       var st = S.step;
       S.notes.forEach(function (n) { n.hit = 0; n.tot = 0; n.score = 0; n.pop = false; n.seen = false; });
-      S.breathHeld = 0; S.breathRun = 0; S.freeSpan = [99, 0]; S.combo = 0;
+      S.breathHeld = 0; S.breathRun = 0; S.freeSpan = [99, 0]; S.combo = 0; S.sung = []; S.rec = null;
       setPhase('sing', st.kind === 'echo' ? 'Your answer!' : 'Your turn!');
       if (st.kind === 'breath' || st.kind === 'free' || opts.silent) return;
       var base = PP.audio.now() + 0.05, sp = speed();
@@ -190,7 +211,11 @@
         var bt = S.lead - (beats - b) * S.spb;
         if (bt >= 0) PP.audio.click(base + bt / sp, b === 0);
       }
-      if (st.kind === 'song' && guide > 0) scheduleNotes(S.notes, 0.3 * guide);
+      S.audioBase = base;
+      if (opts.backing) PP.audio.sample(opts.backing.buffer, base, opts.backing.gain == null ? 0.9 : opts.backing.gain, (S.lead - (opts.backing.lead || 0)) + (opts.backing.shift || 0));
+      else if (st.kind === 'song' && guide > 0 && !S.leak) scheduleNotes(S.notes, 0.3 * guide);
+      if (S.tune.length) scheduleNotes(S.tune, 0.3 * Math.max(0.5, guide));
+      if (opts.record && (st.kind === 'song' || st.kind === 'harmony')) PP.rec.start().then(function (ok) { S.rec = ok ? { base: base } : null; if (!ok) cb('onRec', false); });
     }
     function stepScore() {
       var st = S.step;
@@ -200,8 +225,17 @@
       S.notes.forEach(function (n) { var w = n.t1 - n.t0; tot += w; got += w * n.score; });
       return tot ? got / tot : 0;
     }
+    function thin(list) { var out = [], last = -1; list.forEach(function (p) { if (p[0] - last >= 0.03) { out.push([Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 100) / 100]); last = p[0]; } }); return out; }
     function endSing() {
       var sc = stepScore(), st = S.step;
+      if (S.rec) { var take = PP.rec.stop(); if (take) S.takes.push({ i: S.i, title: st.title || '', data: take.data, sr: take.sr, skip: S.rec.base - take.t0, lead: S.lead, seconds: S.end }); S.rec = null; }
+      S.line = null;
+      if (!opts.demo && st.kind !== 'breath' && st.kind !== 'free' && S.notes.length) {
+        S.line = { i: S.i, kind: st.kind, title: st.title || '', exact: !!st.exact, latency: latency, sung: thin(S.sung),
+          notes: S.notes.map(function (n) { return { m: n.m, g: n.g, t0: Math.round(n.t0 * 1000) / 1000, t1: Math.round(n.t1 * 1000) / 1000, lyric: n.lyric, score: Math.round(n.score * 100) / 100 }; }) };
+        S.lines.push(S.line);
+        S.notes.forEach(function (n) { PP.rest.note(n.m, n.score, opts.high); });
+      }
       S.scores.push({ kind: st.kind, score: Math.round(sc * 1000) / 1000, held: st.kind === 'breath' ? Math.round(S.breathHeld * 10) / 10 : undefined });
       var stars = PP.starsFor(sc);
       setPhase('result', st.kind === 'breath' ? S.breathHeld.toFixed(1) + ' seconds' : Math.round(sc * 100) + '%');
@@ -213,7 +247,7 @@
       S.over = true; setPhase('done');
       var parts = S.scores.filter(function (s) { return s.kind !== 'free'; });
       var score = parts.length ? parts.reduce(function (a, s) { return a + s.score; }, 0) / parts.length : (S.scores.length ? 1 : 0);
-      var res = { key: level.key, score: Math.round(score * 1000) / 1000, stars: PP.starsFor(score), steps: S.scores,
+      var res = { key: level.key, score: Math.round(score * 1000) / 1000, stars: PP.starsFor(score), steps: S.scores, lines: S.lines, sung: Math.round(S.sungFor || 0),
         seconds: Math.round((now() - S.startedAt) / 1000), breath: Math.max.apply(null, [0].concat(S.scores.map(function (s) { return s.held || 0; }))) };
       if (opts.demo) { S.scores = []; S.startedAt = now(); startStep(0); return; }
       cb('onDone', JSON.stringify(res));
@@ -236,14 +270,32 @@
       if (S.paused) return draw(S.lastT || 0, 0);
       var t = clock(), dt = Math.min(0.1, Math.max(0, t - (S.lastT || 0))); S.lastT = t;
       var st = S.step;
-      if (S.phase === 'ready') { if (S.i < 0) startStep(0); }
-      else if (S.phase === 'intro' && t > 1.1) { if (st.kind === 'free' || st.listen === false || st.kind === 'song') beginSing(); else beginListen(); }
+      if (S.hold) return draw(t, 0);
+      if (S.phase === 'ready') { if (S.i < 0) { if (PP.mic.cal && !PP.test.auto && !PP.test.voice) { PP.mic.read(t); drawQuiet(); return; } startStep(0); } }
+      else if (S.phase === 'calm') { if (t > (st.seconds || 15)) startStep(S.i + 1); }
+      else if (S.phase === 'intro' && t > 1.1) { if (st.kind === 'calm') { setPhase('calm', ''); return; } if (st.kind === 'free' || st.listen === false || st.kind === 'song') beginSing(); else beginListen(); }
       else if (S.phase === 'listen' && t > S.listenEnd) beginSing();
-      else if (S.phase === 'result' && t > 1.7) startStep(S.i + 1);
+      else if (S.phase === 'result' && t > (S.line && !opts.demo ? 2.6 : 1.7)) {
+        var why = opts.rest && !opts.demo ? PP.rest.check() : '';
+        if (why) { S.hold = true; PP.audio.stopAll(); cb('onRest', why, PP.rest.minutes()); return; }
+        startStep(S.i + 1); return;
+      }
+      if (S.phase === 'listen' && !opts.demo && !opts.voiceFn && !PP.test.auto && PP.mic.on) hearOrgan(t);
       var sung = (S.phase === 'sing' || S.phase === 'listen' || opts.demo) ? voiceAt(t) : 0;
       if (S.phase === 'listen' && !opts.demo) sung = 0;
-      if (S.phase === 'sing') score(t, dt, sung);
+      if (S.phase === 'sing') {
+        if (!opts.demo) { S.sung.push([t, sung]); if (sung) S.sungFor = (S.sungFor || 0) + dt; var hn = noteAt(t - latency); PP.rest.frame(dt / speed(), sung, hn && hn.g == null && t - latency - hn.t0 > 0.35); }
+        score(t, dt, sung);
+      }
       draw(t, sung);
+    }
+    // while only the organ plays, the microphone should hear nothing. If it follows the organ, the sound comes from
+    // speakers: the quiet guide is switched off then, so the app can't sing the song for you.
+    function hearOrgan(t) {
+      var tg = targetAt(t - 0.12) || targetAt(t); if (!tg || t < S.lead) return;
+      var m = PP.mic.read(t).midi; S.leakN++;
+      if (m && Math.abs(diff(m, tg, false)) < 0.6) S.leakHit++;
+      if (!S.leak && S.leakN > 60 && S.leakHit > S.leakN * 0.45) { S.leak = true; cb('onLeak'); }
     }
     function score(t, dt, sung) {
       var st = S.step;
@@ -299,6 +351,8 @@
       var playX = S.playX = Math.round(Math.max(110, w * 0.26)), pps = clamp(w / 6.5, 110, 220);
       var laneH = (h - top - bottom) / (S.hi - S.lo);
       if (!st || S.phase === 'lesson' || S.phase === 'ready') return;
+      if (st.kind === 'calm') return drawCalm(st, t, w, h);
+      if (S.phase === 'result' && S.line) return drawReview(t, w, h);
       // lanes + names
       ctx.font = '700 12px Nunito, sans-serif'; ctx.textBaseline = 'middle';
       for (var m = Math.ceil(S.lo); m <= S.hi; m++) {
@@ -313,6 +367,10 @@
       ctx.beginPath(); ctx.moveTo(playX, top - 8); ctx.lineTo(playX, h - bottom + 8); ctx.stroke(); ctx.setLineDash([]);
       var showT = S.phase === 'intro' ? -1 : t;
       // pipes
+      if (S.tune.length && S.phase !== 'intro') {   // the tune the organ holds: a thin blue ribbon behind your pipes
+        ctx.strokeStyle = 'rgba(127,170,255,.85)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        S.tune.forEach(function (n) { var x0 = playX + (n.t0 - showT) * pps + 3, x1 = playX + (n.t1 - showT) * pps - 3; if (x1 < 0 || x0 > w) return; ctx.beginPath(); ctx.moveTo(x0, yOf(n.m)); ctx.lineTo(x1, yOf(n.m)); ctx.stroke(); });
+      }
       var ph = clamp(laneH * 0.9, 12, 30), blind = st.blind && S.phase === 'sing';
       if (st.kind === 'breath' || st.kind === 'free') drawLong(st, t, ph, playX, w);
       else S.notes.forEach(function (n) {
@@ -335,12 +393,15 @@
       var ty = shown ? yOf(shown) : (S.pipY == null ? yOf((S.lo + S.hi) / 2) : S.pipY + 0.6);
       var prev = S.pipY == null ? ty : S.pipY;
       S.pipY = prev + (ty - prev) * 0.35; S.pipVy = S.pipY - prev;
-      if (live && sung) S.trail.push({ t: t, y: S.pipY, hit: now() - S.hitT < 90 });
+      if (live && sung) {   // the first moment of a note while you're still on the way to it = a slide
+        var ln = noteAt(t - latency), hit = now() - S.hitT < 90;
+        S.trail.push({ t: t, y: S.pipY, hit: hit, slide: !hit && ln && ln.g == null && t - latency - ln.t0 < 0.45 && ln.hit < 0.1 });
+      }
       while (S.trail.length && (t - S.trail[0].t) * pps > playX + 20) S.trail.shift();
       for (var k = 1; k < S.trail.length; k++) {
         var a = S.trail[k - 1], b = S.trail[k];
         if (b.t - a.t > 0.12) continue;
-        ctx.strokeStyle = b.hit ? GOLD : 'rgba(255,120,140,.75)'; ctx.lineWidth = b.hit ? 6 : 4; ctx.lineCap = 'round';
+        ctx.strokeStyle = b.hit ? GOLD : b.slide ? '#7fdcff' : 'rgba(255,120,140,.8)'; ctx.lineWidth = b.hit ? 6 : 4; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(playX - (t - a.t) * pps, a.y); ctx.lineTo(playX - (t - b.t) * pps, b.y); ctx.stroke();
       }
       // particles
@@ -355,6 +416,48 @@
       ctx.restore(); ctx.globalAlpha = 1;
       // banner + count-in
       drawBanner(t, w, h);
+    }
+    // after the step: the whole phrase on one screen, your line over the pipes (the big version opens after the level)
+    function drawReview(t, w, h) {
+      var L = S.line, t0 = L.notes[0].t0 - 0.3, t1 = L.notes[L.notes.length - 1].t1 + 0.4, top = h * 0.5, bot = h - 34, lo = S.lo, hi = S.hi;
+      var X = function (v) { return 24 + (v - t0) / (t1 - t0) * (w - 48); }, Y = function (m) { return top + (hi - m) / (hi - lo) * (bot - top); }, ph = clamp((bot - top) / (hi - lo), 5, 14);
+      L.notes.forEach(function (n) {
+        ctx.fillStyle = n.score >= 0.7 ? 'rgba(255,197,49,.38)' : 'rgba(255,255,255,.24)';
+        if (n.g == null) { rr(ctx, X(n.t0) + 1, Y(n.m) - ph / 2, Math.max(3, X(n.t1) - X(n.t0) - 2), ph, ph / 2); ctx.fill(); }
+        else { ctx.beginPath(); ctx.moveTo(X(n.t0), Y(n.m) - ph / 2); ctx.lineTo(X(n.t1), Y(n.g) - ph / 2); ctx.lineTo(X(n.t1), Y(n.g) + ph / 2); ctx.lineTo(X(n.t0), Y(n.m) + ph / 2); ctx.closePath(); ctx.fill(); }
+      });
+      var far = t0 + (t1 - t0) * clamp(t / 1.1, 0, 1), px = null, py = 0;
+      ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#7fdcff'; ctx.beginPath();
+      L.sung.forEach(function (p) {
+        var v = p[0] - latency, tg = p[1] ? targetAt(v) : 0;
+        if (!tg || v > far) { px = null; return; }
+        var x = X(v), y = Y(clamp(tg + diff(p[1], tg, fold && !L.exact), lo, hi));
+        if (px != null && x - px < 30) { ctx.moveTo(px, py); ctx.lineTo(x, y); }
+        px = x; py = y;
+      });
+      ctx.stroke();
+      drawBanner(t, w, h * 0.62);
+    }
+    // a step without the microphone: one instruction, a ring that counts down, Pip breathing with you
+    function drawCalm(st, t, w, h) {
+      var total = st.seconds || 15, left = S.phase === 'calm' ? Math.max(0, total - t) : total, cx = w / 2, cy = h * 0.4, r = clamp(h * 0.17, 42, 88);
+      var slow = (S.phase === 'calm' ? t : 0) % 8, breath = reduced() ? 0.5 : slow < 4 ? 0.5 - Math.cos(slow / 4 * Math.PI) / 2 : 0.5 + Math.cos((slow - 4) / 4 * Math.PI) / 2;
+      ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(cx, cy, r + 18, 0, 7); ctx.stroke();
+      ctx.strokeStyle = GOLD; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, r + 18, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - left / total) + 0.001); ctx.stroke();
+      var size = r * (1.35 + breath * 0.35);
+      if (pip.complete && pip.naturalWidth) ctx.drawImage(pip, cx - size / 2, cy - size / 2, size, size);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = WHITE; ctx.font = '400 26px "Lilita One", Nunito, sans-serif';
+      ctx.fillText(st.title || '', cx, cy + r + 62);
+      ctx.font = '700 17px Nunito, sans-serif'; ctx.fillStyle = '#dbe4ff';
+      var words = String(st.text || '').split(' '), line = '', y = cy + r + 90, max = Math.min(w - 40, 560);
+      words.forEach(function (q) { if (ctx.measureText(line + q).width > max) { ctx.fillText(line.trim(), cx, y); y += 24; line = ''; } line += q + ' '; });
+      ctx.fillText(line.trim(), cx, y);
+      if (st.breath && S.phase === 'calm') { ctx.fillStyle = GOLD; ctx.font = '400 22px "Lilita One", Nunito, sans-serif'; ctx.fillText(slow < 4 ? 'In' : 'Out', cx, cy - r - 34); }
+      ctx.textAlign = 'left';
+    }
+    function drawQuiet() {
+      draw(0, 0); ctx.textAlign = 'center'; ctx.fillStyle = WHITE; ctx.font = '400 28px "Lilita One", Nunito, sans-serif';
+      ctx.fillText('Shh. Listening to the room first', cv.w / 2, cv.h / 2); ctx.textAlign = 'left';
     }
     function drawPipe(n, x0, x1, yOf, ph, hidden) {
       var y0 = yOf(n.m), y1 = n.g == null ? y0 : yOf(n.g);
@@ -436,9 +539,12 @@
 
     var api = {
       start: function () {
+        PP.mic.quiet = !!opts.quiet;
+        PP.rest.on = opts.rest !== false;
         if (!opts.demo && !opts.voiceFn && !PP.test.voice && !PP.test.auto) {
           return PP.mic.start().then(function (r) {
             if (r !== true) { cb('onMic', r); return r; }
+            if (opts.quiet) PP.mic.calibrate(1.3);
             S.startedAt = now(); S.raf = root.requestAnimationFrame(frame); return true;
           });
         }
@@ -451,16 +557,21 @@
       },
       next: function () { if (S.phase === 'lesson') startStep(S.i + 1); },
       pause: function () { if (!S.paused) { S.paused = true; S.pauseAt = now(); PP.audio.stopAll(); } },
-      resume: function () { if (S.paused) { S.paused = false; if (S.phase !== 'lesson' && S.phase !== 'done' && S.step) startStep(S.i); } },
+      resume: function () { if (S.paused) { S.paused = false; if (S.hold) return; if (S.phase !== 'lesson' && S.phase !== 'done' && S.step) { PP.rec.drop(); S.rec = null; startStep(S.i); } } },
       isPaused: function () { return S.paused; },
       retry: function () { S.paused = false; startStep(Math.max(0, S.i)); },
-      skip: function () { if (S.phase === 'lesson') return api.next(); if (S.phase === 'sing') endSing(); else if (S.step) beginSing(); },
+      skip: function () { if (S.phase === 'lesson') return api.next(); if (S.phase === 'sing') endSing(); else if (S.phase === 'calm') startStep(S.i + 1); else if (S.step) beginSing(); },
+      skipStep: function () { if (S.phase === 'lesson') return api.next(); PP.audio.stopAll(); PP.rec.drop(); S.rec = null; startStep(S.i + 1); },   // a skipped step isn't scored
+      goOn: function () { if (S.hold) { S.hold = false; startStep(S.i + 1); } },
+      lines: function () { return JSON.stringify(S.lines); },
+      takes: function () { return S.takes; },
+      soFar: function () { return JSON.stringify({ seconds: Math.round((now() - S.startedAt) / 1000), steps: S.scores }); },
       state: function () { return JSON.stringify({ i: S.i, phase: S.phase, over: S.over, steps: level.steps.length, scores: S.scores, paused: S.paused }); },
       setVoice: function (fn) { opts.voiceFn = fn; },
       live: function () {
         return PP.mic.start().then(function (r) { if (r === true) opts.voiceFn = function (tt) { return PP.mic.read(tt).midi || 0; }; return r; });
       },
-      destroy: function () { root.cancelAnimationFrame(S.raf); PP.audio.stopAll(); cv.destroy(); S.over = true; }
+      destroy: function () { root.cancelAnimationFrame(S.raf); PP.rec.drop(); PP.audio.stopAll(); cv.destroy(); S.over = true; }
     };
     return api;
   };

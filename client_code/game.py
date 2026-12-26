@@ -9,6 +9,7 @@ auth.py calls bring_guest_over() and the local trip moves into the account.
     status(key)               "done" | "open" | "locked" for a stop
     next_stop()               the first open stop without a star (or the last stop)
     level(key)                a playable level with "do" set for this singer's range
+                              (also "harm:<song>", "slide:<semitones>:<step|glide>", "mel:<id>", "try:<homework id>", "hw:<code>")
     finish(key, result)       store a finished level -> the Results dict
     save_singer(changes)      range / voice preset / outfit / settings
     voice()                   everything the Voice page shows
@@ -83,13 +84,14 @@ def _save_guest(g):
 
 def has_guest_trip():
     g = pp.store_get(GUEST_KEY)
-    return isinstance(g, dict) and bool(g.get("progress") or (g.get("singer") or {}).get("low"))
+    return isinstance(g, dict) and bool(g.get("progress") or (g.get("singer") or {}).get("low") or (g.get("singer") or {}).get("last_day"))
 
 
 def _guest_singer(g):
     s = dict(g["singer"])
     s["settings"] = rules.clean_settings(s.get("settings"), {})
-    s["streak"] = rules.streak_now(s.get("last_day"), s.get("streak") or 0, pp.today())
+    s["settings"]["cover"] = (g["singer"].get("settings") or {}).get("cover")
+    s["streak"] = rules.streak_now(s.get("last_day"), s.get("streak") or 0, pp.today(), s["settings"]["cover"])
     return s
 
 
@@ -168,15 +170,71 @@ def level(key):
                 if n[3] is not None:
                     rels.append(n[3])
         lv["rmin"], lv["rmax"] = (min(rels), max(rels)) if rels else (0, 7)
+    elif key.startswith("slide:"):
+        lv = slide_level(key)
+    elif key.startswith("mel:") or key.startswith("try:"):  # a teacher trying out their own song or homework
+        lv = anvil.server.call("studio_level", key)
+    elif key.startswith("hw:"):
+        from . import homework
+        lv = homework.level(key[3:])
     else:
         lv = anvil.server.call("get_level", key, pp.today())
-        if lv is None:
-            return None
+    if lv is None:
+        return None
     s = singer()
     low, high = s.get("low") or 55, s.get("high") or 74
-    lv["do"] = rules.do_for(lv["rmin"], lv["rmax"], low, high)
+    if not lv.get("do"):  # homework exercises come in the teacher's own keys
+        lv["do"] = rules.do_for(lv["rmin"], lv["rmax"], low, high)
+    lv["high"] = high
     lv["scene"] = lv.get("region") or ("hw" if key.startswith("song:") else "ny")
     return lv
+
+
+# ------------------------------------------------------------------------------------------ practice that isn't scored
+INTERVALS = [(2, "One step", "do, re"), (4, "A third", "do, mi"), (7, "A fifth", "do, so"), (12, "An octave", "do, high do")]
+
+
+def is_practice(key):
+    """Levels that never touch stars, streaks or the trip."""
+    return key.split(":")[0] in ("slide", "mel", "try", "hw")
+
+
+def slide_level(key):
+    """"See the slide": the same two notes sung clean, or joined by a smooth glide."""
+    parts = key.split(":")
+    semis = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 7
+    glide = len(parts) > 2 and parts[2] == "glide"
+    name = [i[1] for i in INTERVALS if i[0] == semis]
+    if not name:
+        return None
+    if glide:
+        notes = [[0, 1, "", None], [0, 2, "", semis], [semis, 1.5, "", None], [None, 1, "", None],
+                 [semis, 1, "", None], [semis, 2, "", 0], [0, 1.5, "", None]]
+        steps = [{"kind": "slide", "title": "Glide slowly", "bpm": 66, "notes": notes}]
+    else:
+        notes = [[0, 2, "", None], [semis, 2, "", None], [0, 2, "", None], [semis, 2, "", None], [0, 2, "", None]]
+        steps = [{"kind": "scale", "title": "Land on it", "bpm": 72, "notes": notes}]
+    return {"key": key, "title": name[0] + (", glided" if glide else ", clean"), "region": "", "boss": False, "tip": "",
+            "steps": steps, "rmin": 0, "rmax": semis}
+
+
+def rest_stop(seconds):
+    """Stopping for a rest: today counts, tomorrow is covered. Stars and bests stay as they are."""
+    if state.me():
+        r = state.call("rest_stop", seconds, pp.today())
+        forget()
+        return r is not None
+    g = _guest()
+    gs, today = g["singer"], pp.today()
+    st = dict(gs.get("settings") or {})
+    streak = rules.streak_after(gs.get("last_day"), gs.get("streak") or 0, today, st.get("cover"))
+    st["cover"] = rules.cover_day(today)
+    gs["streak"], gs["last_day"], gs["settings"] = streak, today, st
+    gs["best_streak"] = max(streak, gs.get("best_streak") or 0)
+    gs["minutes"] = round((gs.get("minutes") or 0) + float(seconds or 0) / 60.0, 2)
+    _save_guest(g)
+    forget()
+    return True
 
 
 def finish(key, result):
@@ -201,14 +259,14 @@ def finish(key, result):
                  "plays": (old.get("plays") or 0) + 1}
     today = pp.today()
     gs = g["singer"]
-    streak = rules.streak_after(gs.get("last_day"), gs.get("streak") or 0, today)
+    streak = rules.streak_after(gs.get("last_day"), gs.get("streak") or 0, today, (gs.get("settings") or {}).get("cover"))
     gs["streak"], gs["last_day"] = streak, today
     gs["best_streak"] = max(streak, gs.get("best_streak") or 0)
     gs["minutes"] = round((gs.get("minutes") or 0) + float(result.get("seconds") or 0) / 60.0, 2)
     gs["breath"] = max(gs.get("breath") or 0, float(result.get("breath") or 0))
-    kind = "song" if key.startswith("song:") else "warmup" if key == "warmup" else "trip"
+    kind = "song" if key.startswith("song:") or key.startswith("harm:") else "warmup" if key == "warmup" else "trip"
     steps = [{"kind": st.get("kind"), "score": st.get("score")} for st in (result.get("steps") or [])
-             if st.get("kind") in ("hold", "scale", "echo", "slide", "song", "breath", "free")]
+             if st.get("kind") in ("hold", "scale", "echo", "slide", "song", "harmony", "breath", "free")]
     g["sessions"] = [{"kind": kind, "level": key, "steps": steps, "day": today,
                       "seconds": float(result.get("seconds") or 0), "score": score}] + (g.get("sessions") or [])
     after = rules.summary(prog, _guest_singer(g), [], order, c["region_levels"])

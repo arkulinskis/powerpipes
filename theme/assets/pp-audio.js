@@ -2,6 +2,11 @@
    PP.audio  the reference voice (a warm pipe-organ tone), count-in clicks, little jingles. Starts on the first tap.
    PP.mic    the microphone + a live pitch tracker (YIN on a 16 kHz copy, ~60 readings a second):
              PP.mic.start() -> Promise(true | error text); PP.mic.read() -> {midi (float, 0 = silence), level, clarity}
+             PP.mic.quiet = true (Quiet house mode): a hum far softer than normal singing counts. PP.mic.calibrate(seconds)
+             listens to the empty room first, so a fan or a fridge isn't taken for singing.
+   PP.detect(samples, sampleRate, {gate, clarity})  one reading from raw samples, no state (used by PP.mic and the tests)
+   PP.rec    records the open microphone as plain samples with the exact clock time: start(), stop() -> {data, sr, t0}.
+             Nothing calls it unless the singer asked for a recording.
    PP.test   switches for tests and the landing demo: PP.test.voice = function (t) -> midi | 0 replaces the microphone.
    Python reaches all of it through client_code/pp.py. */
 (function (root) {
@@ -95,10 +100,33 @@
     live.forEach(function (o) { try { o.stop(); } catch (e) {} });
     live = [];
   };
+  // a sung line played back as a soft whistle: points = [[seconds, midi | 0], ...] (made from the pitches, not from a recording)
+  A.line = function (points, base) {
+    var c = A.ensure(); if (!c || PP.test.mute || !points.length) return;
+    var o = c.createOscillator(), g = c.createGain(), on = false, last = 0;
+    o.type = 'triangle'; g.gain.value = 0; o.connect(g); g.connect(A.master);
+    points.forEach(function (p) {
+      var t = base + p[0]; if (t <= c.currentTime + 0.01) return;
+      if (p[1]) { o.frequency.setValueAtTime(PP.hz(p[1]), t); if (!on) { g.gain.setTargetAtTime(0.22, t, 0.015); on = true; } }
+      else if (on) { g.gain.setTargetAtTime(0, t, 0.03); on = false; }
+      last = t;
+    });
+    g.gain.setTargetAtTime(0, last + 0.05, 0.03); o.start(base); o.stop(last + 0.4); live.push(o);
+  };
+  // any sound (a friend's part) on the same clock; returns the source so it can be stopped with the rest
+  A.sample = function (buffer, when, gain, offset) {
+    var c = A.ensure(); if (!c || PP.test.mute) return null;
+    var s = c.createBufferSource(), g = c.createGain(), at = when + (offset || 0), skip = 0;
+    if (at < c.currentTime) { skip = c.currentTime - at; at = c.currentTime; }
+    s.buffer = buffer; g.gain.value = gain == null ? 1 : gain; s.connect(g); g.connect(A.master);
+    if (skip < buffer.duration) s.start(at, skip);
+    live.push(s); return s;
+  };
+  A.keep = function (s) { live.push(s); };
   A.play = function (midi, dur) { A.note(midi, A.now() + 0.02, dur || 1.2); };
 
   // ------------------------------------------------------------------ the microphone + pitch tracker
-  var M = PP.mic = { stream: null, analyser: null, buf: null, on: false, error: '', last: { midi: 0, level: 0, clarity: 0 }, hist: [] };
+  var M = PP.mic = { stream: null, src: null, analyser: null, buf: null, on: false, error: '', quiet: false, floor: 0.004, hum: 0, humLevel: 0, cal: null, last: { midi: 0, level: 0, clarity: 0 }, hist: [] };
   M.supported = function () { return !!(root.navigator.mediaDevices && root.navigator.mediaDevices.getUserMedia); };
   M.start = function () {
     if (M.on) return Promise.resolve(true);
@@ -107,7 +135,7 @@
     return root.navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false, channelCount: 1 } })
       .then(function (stream) {
         M.stream = stream;
-        var src = c.createMediaStreamSource(stream);
+        var src = M.src = c.createMediaStreamSource(stream);
         M.analyser = c.createAnalyser(); M.analyser.fftSize = 2048; M.analyser.smoothingTimeConstant = 0;
         src.connect(M.analyser);
         M.buf = new Float32Array(M.analyser.fftSize);
@@ -122,12 +150,14 @@
   };
   M.stop = function () {
     if (M.stream) M.stream.getTracks().forEach(function (t) { t.stop(); });
-    M.stream = null; M.analyser = null; M.on = false;
+    if (PP.rec) PP.rec.drop();
+    if (M.src) { try { M.src.disconnect(); } catch (e) {} }
+    M.stream = null; M.src = null; M.analyser = null; M.on = false; M.cal = null; M.hist = [];
   };
 
   // YIN on a 3x-downsampled copy of the last ~43 ms
   var ds = new Float32Array(1024), dd = new Float32Array(400);
-  function yin(x, n, sr) {
+  function yin(x, n, sr, need) {
     var W = Math.round(sr * 0.024), tmin = Math.floor(sr / 1100), tmax = Math.min(Math.ceil(sr / 70), n - W - 2), tau, j, run = 0;
     if (tmax <= tmin + 2) return { f: 0, c: 0 };
     dd[0] = 1;
@@ -144,8 +174,52 @@
     var a = dd[best - 1] || dd[best], b = dd[best], cc = dd[best + 1] || dd[best];
     var den = a - 2 * b + cc, shift = den !== 0 ? 0.5 * (a - cc) / den : 0;
     var clarity = Math.max(0, 1 - b);
-    return { f: clarity > 0.62 ? sr / (best + Math.max(-1, Math.min(1, shift))) : 0, c: clarity };
+    return { f: clarity > (need || 0.62) ? sr / (best + Math.max(-1, Math.min(1, shift))) : 0, c: clarity };
   }
+  PP.detect = function (buf, sampleRate, o) {
+    o = o || {};
+    var D = Math.max(1, Math.round(sampleRate / 16000)), n = Math.min(ds.length, Math.floor(buf.length / D)), e = 0, mean = 0, i, k;
+    for (i = 0; i < n; i++) { var s = 0; for (k = 0; k < D; k++) s += buf[i * D + k]; ds[i] = s / D; mean += ds[i]; }
+    mean /= n;   // some microphones add a constant offset that would open the gate
+    for (i = 0; i < n; i++) { ds[i] -= mean; e += ds[i] * ds[i]; }
+    var rms = Math.sqrt(e / n), out = { midi: 0, level: Math.min(1, rms * 6), clarity: 0, rms: rms };
+    if (rms > (o.gate == null ? 0.008 : o.gate)) {
+      var r = yin(ds, n, sampleRate / D, o.clarity);
+      out.clarity = r.c;
+      if (r.f > 0) out.midi = PP.midiOf(r.f);
+    }
+    return out;
+  };
+  // quiet mode: the gate sits a little above the room's own noise, never below what a phone microphone adds itself
+  M.gate = function () { return M.quiet ? Math.min(0.008, Math.max(0.0012, M.floor * 2.2)) : 0.008; };
+  M.calibrate = function (seconds) { M.cal = { until: root.performance.now() + (seconds || 1.2) * 1000, rms: [], midi: [] }; };
+  M.settle = function () {   // the end of a calibration: the room's level, and its hum if it has one (a fan, a fridge)
+    var c = M.cal; M.cal = null;
+    if (!c || c.rms.length < 8) return;
+    var r = c.rms.slice().sort(function (a, b) { return a - b; });
+    M.floor = r[Math.floor(r.length * 0.7)]; M.hum = 0; M.humLevel = 0;
+    var m = c.midi.filter(function (v) { return v > 0; }).sort(function (a, b) { return a - b; });
+    if (m.length > c.rms.length * 0.6 && m[Math.floor(m.length * 0.85)] - m[Math.floor(m.length * 0.15)] < 0.6) { M.hum = m[m.length >> 1]; M.humLevel = M.floor; }
+  };
+  M.feed = function (buf, sampleRate) {   // one reading with the state around it (tests feed their own samples)
+    if (M.cal) {
+      var c = PP.detect(buf, sampleRate, { gate: 0.0006, clarity: 0.8 });
+      M.cal.rms.push(c.rms); M.cal.midi.push(c.midi);
+      if (root.performance.now() > M.cal.until) M.settle();
+      M.last = { midi: 0, level: c.level, clarity: 0 };
+      return M.last;
+    }
+    var out = PP.detect(buf, sampleRate, { gate: M.gate(), clarity: M.quiet ? 0.8 : 0.62 });
+    if (M.quiet && out.midi && M.hum && Math.abs(out.midi - M.hum) < 0.5 && out.rms < M.humLevel * 1.8) out.midi = 0;
+    // median of 3 against single-frame octave slips
+    M.hist.push(out.midi); if (M.hist.length > 3) M.hist.shift();
+    var voiced = M.hist.filter(function (m) { return m > 0; }), srt = voiced.slice().sort(function (p, q) { return p - q; });
+    if (out.midi > 0 && voiced.length === 3) out.midi = srt[1];
+    // near the noise, noise can look like a note for one frame: quiet mode wants three that agree
+    if (M.quiet && out.midi > 0 && (voiced.length < 3 || srt[2] - srt[0] > 1.5)) out.midi = 0;
+    M.last = out;
+    return out;
+  };
   M.read = function (t) {
     if (PP.test.voice) {  // tests + the landing demo: a function of time gives the "sung" note
       var v = PP.test.voice(t || 0) || 0;
@@ -154,20 +228,51 @@
     }
     if (!M.on || !M.analyser) { M.last = { midi: 0, level: 0, clarity: 0 }; return M.last; }
     M.analyser.getFloatTimeDomainData(M.buf);
-    var sr = A.ctx.sampleRate, D = Math.max(1, Math.round(sr / 16000)), n = Math.floor(M.buf.length / D), e = 0, i, k;
-    for (i = 0; i < n; i++) { var s = 0; for (k = 0; k < D; k++) s += M.buf[i * D + k]; ds[i] = s / D; e += ds[i] * ds[i]; }
-    var rms = Math.sqrt(e / n), out = { midi: 0, level: Math.min(1, rms * 6), clarity: 0 };
-    if (rms > 0.008) {
-      var r = yin(ds, n, sr / D);
-      out.clarity = r.c;
-      if (r.f > 0) out.midi = PP.midiOf(r.f);
+    return M.feed(M.buf, A.ctx.sampleRate);
+  };
+
+  // ------------------------------------------------------------------ recording (only after the singer asked for it)
+  // Plain samples stamped with the audio clock, so a take can be laid exactly over the organ. No file, no upload here.
+  var X = PP.rec = { on: false, node: null, parts: [], t0: 0, sr: 0, ready: null, max: 90 };
+  var WORK = 'class R extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0;this.t=0}' +
+    'process(i){const c=i[0]&&i[0][0];if(c){if(!this.n)this.t=currentTime;this.b.set(c,this.n);this.n+=c.length;' +
+    'if(this.n>=2048){this.port.postMessage({t:this.t,d:this.b.slice(0)});this.n=0}}return true}}registerProcessor("pp-rec",R)';
+  function got(t, d) {
+    if (!X.on) return;
+    if (!X.parts.length) X.t0 = t;
+    if (X.parts.length * 2048 / X.sr < X.max + 10) X.parts.push(d);
+  }
+  X.start = function () {
+    X.drop();
+    var c = A.ensure();
+    if (!M.on || !M.src || !c) return Promise.resolve(false);
+    X.sr = c.sampleRate; X.parts = []; X.t0 = 0;
+    var mute = c.createGain(); mute.gain.value = 0; mute.connect(c.destination);
+    function old() {
+      var sp = c.createScriptProcessor(2048, 1, 1);
+      sp.onaudioprocess = function (e) { got(c.currentTime - 2048 / X.sr, new Float32Array(e.inputBuffer.getChannelData(0))); };
+      return sp;
     }
-    // median of 3 against single-frame octave slips
-    M.hist.push(out.midi); if (M.hist.length > 3) M.hist.shift();
-    var voiced = M.hist.filter(function (m) { return m > 0; });
-    if (out.midi > 0 && voiced.length === 3) { var srt = voiced.slice().sort(function (p, q) { return p - q; }); out.midi = srt[1]; }
-    M.last = out;
-    return out;
+    function use(n) { X.node = n; M.src.connect(n); n.connect(mute); X.on = true; return true; }
+    if (!c.audioWorklet || !root.AudioWorkletNode) return Promise.resolve(use(old()));
+    X.ready = X.ready || c.audioWorklet.addModule(root.URL.createObjectURL(new root.Blob([WORK], { type: 'text/javascript' })));
+    return X.ready.then(function () {
+      var n = new root.AudioWorkletNode(c, 'pp-rec', { numberOfInputs: 1, numberOfOutputs: 1 });
+      n.port.onmessage = function (e) { got(e.data.t, e.data.d); };
+      return M.on ? use(n) : false;
+    }, function () { X.ready = null; return M.on ? use(old()) : false; });
+  };
+  X.drop = function () {
+    if (X.node) { try { M.src && M.src.disconnect(X.node); X.node.disconnect(); } catch (e) {} }
+    X.on = false; X.node = null;
+  };
+  X.stop = function () {
+    var on = X.on; X.drop();
+    if (!on || !X.parts.length) return null;
+    var out = new Float32Array(X.parts.length * 2048);
+    X.parts.forEach(function (p, i) { out.set(p, i * 2048); });
+    X.parts = [];
+    return { data: out, sr: X.sr, t0: X.t0 };
   };
 
   // a fake singer for the landing demo and tests: follows a target function with a human-ish lag and wobble

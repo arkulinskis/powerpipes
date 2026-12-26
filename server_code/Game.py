@@ -44,7 +44,7 @@ def _singer(row, today=None):
     s = dict(DEFAULT_SETTINGS)
     s.update(row["settings"] or {})
     return {"low": row["low"], "high": row["high"], "voice": row["voice"], "outfit": row["outfit"] or "scarf",
-            "settings": s, "streak": R.streak_now(row["last_day"], row["streak"] or 0, today or C.now().date().isoformat()),
+            "settings": s, "streak": R.streak_now(row["last_day"], row["streak"] or 0, today or C.now().date().isoformat(), s.get("cover")),
             "best_streak": row["best_streak"] or 0, "last_day": row["last_day"], "minutes": round(row["minutes"] or 0, 1),
             "breath": row["breath"] or 0, "badges": list(row["badges"] or [])}
 
@@ -160,10 +160,10 @@ def _record(me, key, score, seconds, breath, today, steps):
                  updated=C.now())
         if stars and p["first_pass"] is None:
             p["first_pass"] = C.now()
-    kind = "song" if key.startswith("song:") else "warmup" if key == "warmup" else "trip"
+    kind = "song" if key.startswith(("song:", "harm:")) else "warmup" if key == "warmup" else "trip"
     app_tables.sessions.add_row(user=me, level=key, kind=kind, score=score, stars=stars, seconds=seconds,
                                 detail={"steps": steps}, day=today, when=C.now(), is_demo=False)
-    streak = R.streak_after(row["last_day"], row["streak"] or 0, today)
+    streak = R.streak_after(row["last_day"], row["streak"] or 0, today, (row["settings"] or {}).get("cover"))
     row.update(streak=streak, best_streak=max(streak, row["best_streak"] or 0), last_day=today,
                minutes=(row["minutes"] or 0) + seconds / 60.0, breath=max(row["breath"] or 0, breath), updated=C.now())
     after = R.summary(_progress(me), _singer(row, today), [], Content.ORDER, REGION_LEVELS)
@@ -180,7 +180,7 @@ def _record(me, key, score, seconds, breath, today, steps):
 def _clean_steps(steps):
     out = []
     for s in (steps or [])[:20]:
-        if isinstance(s, dict) and s.get("kind") in ("hold", "scale", "echo", "slide", "song", "breath", "free"):
+        if isinstance(s, dict) and s.get("kind") in ("hold", "scale", "echo", "slide", "song", "harmony", "breath", "free"):
             try:
                 out.append({"kind": s["kind"], "score": max(0.0, min(1.0, float(s.get("score") or 0)))})
             except (TypeError, ValueError):
@@ -190,7 +190,8 @@ def _clean_steps(steps):
 
 def _valid_key(key):
     key = str(key or "")
-    return key if (key in Content.LEVELS or key == "warmup" or (key.startswith("song:") and key[5:] in Content.SONGS)) else None
+    return key if (key in Content.LEVELS or key == "warmup" or (key.startswith("song:") and key[5:] in Content.SONGS)
+                   or (key.startswith("harm:") and key[5:] in Content.HARMONY)) else None
 
 
 @anvil.server.callable(require_user=True)
@@ -254,15 +255,36 @@ def import_guest(data):
         pass
     if isinstance(s.get("settings"), dict):
         upd["settings"] = R.clean_settings(row["settings"], s["settings"])
+        if R._day(s["settings"].get("cover")):
+            upd["settings"]["cover"] = str(s["settings"]["cover"])[:10]
     if upd:
         row.update(**upd)
     return C.ok(levels=n)
 
 
+@anvil.server.callable(require_user=True)
+def rest_stop(seconds=0, day=None):
+    """The singer stopped for a rest: today counts for the streak, the minutes are kept, and tomorrow may be a day off
+    without breaking the streak. Nothing else changes (no stars or bests are touched)."""
+    me = C.require_user()
+    try:
+        seconds = max(0.0, min(1800.0, float(seconds or 0)))
+    except (TypeError, ValueError):
+        return C.fail("That didn't look right.")
+    today, row = _today(day), singer_row(me)
+    old = dict(row["settings"] or {})
+    streak = R.streak_after(row["last_day"], row["streak"] or 0, today, old.get("cover"))
+    old["cover"] = R.cover_day(today)
+    row.update(streak=streak, best_streak=max(streak, row["best_streak"] or 0), last_day=today, settings=old,
+               minutes=(row["minutes"] or 0) + seconds / 60.0, updated=C.now())
+    return C.ok(streak=streak)
+
+
 def _short_name(user):
-    parts = C.name_of(user).split()
-    if not parts:
-        return "Singer"
+    """First name and initial, only from a name the person typed (never from their email address)."""
+    parts = (user["display_name"] or "").split()
+    if not parts or "@" in parts[0]:
+        return "A singer"
     return parts[0][:16] + (" " + parts[-1][0] + "." if len(parts) > 1 else "")
 
 
@@ -270,8 +292,9 @@ def _short_name(user):
 def get_board():
     """The leaderboard: only singers who switched it on (and the demo singers), first name + initial, stars on the
     trip and the current streak. Anyone may read it."""
-    from . import DemoData
+    from . import DemoData, Duets
     DemoData.ensure_loaded()
+    Duets.purge()  # ended duets are deleted on the next visit to the trip, whoever comes
     today = C.now().date().isoformat()
     stars: dict = {}
     for p in app_tables.progress.search():
@@ -284,7 +307,7 @@ def get_board():
         if u is None or not ((s["settings"] or {}).get("board") or s["is_demo"]):
             continue
         row: dict = {"name": _short_name(u), "stars": stars.get(u.get_id(), 0), "outfit": s["outfit"] or "scarf",
-                     "streak": R.streak_now(s["last_day"], s["streak"] or 0, today), "me": u == C.me()}
+                     "streak": R.streak_now(s["last_day"], s["streak"] or 0, today, (s["settings"] or {}).get("cover")), "me": u == C.me()}
         rows.append(row)
     rows.sort(key=lambda r: (-r["stars"], -r["streak"], r["name"]))
     for i, r in enumerate(rows):

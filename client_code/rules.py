@@ -14,10 +14,12 @@ import datetime
 
 STAR_MARKS = (0.5, 0.7, 0.85)
 # the singer's settings: names on the pipes, how close counts (cents), any octave counts, organ volume while you sing,
-# microphone delay (seconds), shown on the leaderboard
+# microphone delay (seconds), shown on the leaderboard, Quiet house mode, suggest breaks
 SETTING_CHOICES = {"names": ("solfege", "letters", "off"), "tol": (30, 50, 70), "fold": (True, False),
-                   "guide": (0, 0.25, 0.5, 0.75), "latency": (0.05, 0.12, 0.2, 0.3), "board": (True, False)}
-DEFAULT_SETTINGS = {"names": "solfege", "tol": 70, "fold": True, "guide": 0.5, "latency": 0.12, "board": False}
+                   "guide": (0, 0.25, 0.5, 0.75), "latency": (0.05, 0.12, 0.2, 0.3), "board": (True, False),
+                   "quiet": (True, False), "rest": (True, False)}
+DEFAULT_SETTINGS = {"names": "solfege", "tol": 70, "fold": True, "guide": 0.5, "latency": 0.12, "board": False,
+                    "quiet": False, "rest": True}
 
 
 def clean_settings(old, changes):
@@ -134,8 +136,21 @@ def _day(s):
         return None
 
 
-def streak_after(last_day, streak, today):
-    """The streak after singing on `today`. Same day: unchanged; the day after: +1; a gap: back to 1."""
+def covered(today, cover):
+    """Resting is part of practice: after a rest the next day off doesn't break the streak (cover = that day)."""
+    t, c = _day(today), _day(cover)
+    return t is not None and c is not None and (t - c).days <= 1
+
+
+def cover_day(today):
+    """The day a rest taken today protects: tomorrow."""
+    t = _day(today)
+    return (t + datetime.timedelta(days=1)).isoformat() if t else None
+
+
+def streak_after(last_day, streak, today, cover=None):
+    """The streak after singing on `today`. Same day: unchanged; the day after: +1; a gap: back to 1 (unless a rest
+    covered it)."""
     t, last = _day(today), _day(last_day)
     if t is None:
         return streak or 0
@@ -144,17 +159,17 @@ def streak_after(last_day, streak, today):
     gap = (t - last).days
     if gap <= 0:
         return max(1, streak or 0)
-    if gap == 1:
+    if gap == 1 or covered(today, cover):
         return (streak or 0) + 1
     return 1
 
 
-def streak_now(last_day, streak, today):
+def streak_now(last_day, streak, today, cover=None):
     """The streak to show today: it survives until the end of the day after the last song."""
     t, last = _day(today), _day(last_day)
     if t is None or last is None:
         return 0
-    return (streak or 0) if (t - last).days <= 1 else 0
+    return (streak or 0) if (t - last).days <= 1 or covered(today, cover) else 0
 
 
 # (key, name, lowest, highest) in MIDI numbers, roughly what a comfortable untrained voice covers
@@ -198,7 +213,7 @@ def do_for(rmin, rmax, low, high):
 
 
 SKILLS = [("pitch", "Pitch", ("hold", "scale", "slide")), ("memory", "Memory", ("echo",)),
-          ("songs", "Songs", ("song",)), ("breath", "Breath", ("breath",))]
+          ("songs", "Songs", ("song", "harmony")), ("breath", "Breath", ("breath",))]
 
 
 def summary(prog, singer, sessions, order, region_levels):

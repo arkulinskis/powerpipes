@@ -206,7 +206,7 @@ assert board["rows"] == sorted(board["rows"], key=lambda x: (-x["stars"], -x["st
 assert M["DemoData"].state() == "loaded", "demo loads on first visit (get_board)"
 as_user(admin)
 lv = call("admin_levels")
-assert len(lv["rows"]) == 40 + 13 + 1 and [r for r in lv["rows"] if r["key"] == "ny1"][0]["plays"] == 2
+assert len(lv["rows"]) == 40 + 13 + 8 + 1 and [r for r in lv["rows"] if r["key"] == "ny1"][0]["plays"] == 2
 assert [r for r in call("admin_levels", True)["rows"] if r["key"] == "ny1"][0]["plays"] > 2, "demo singers counted on request"
 ov = call("admin_overview")
 assert ov["singers"] == 2 and ov["plays"] == 6
@@ -221,6 +221,225 @@ ok(call("demo_load"))
 n1 = len(T.sessions.search())
 ok(call("demo_load"))
 assert len(T.sessions.search()) == n1, "reloading replaces the demo instead of doubling it"
+
+# ---------------------------------------------------------------------------------- the second voices: every note against its chord
+Co = M["Content"]
+for k, h in Co.HARMONY.items():
+    tune, part, ch = Co.parse(Co.SONGS[k]["notes"]), Co.parse(h["notes"]), h["chords"].split()
+    assert len(tune) == len(part) == len(ch), k
+    for a, b, c in zip(tune, part, ch):
+        assert a[1] == b[1], (k, "same rhythm")
+        assert b[0] % 12 in Co.CHORDS[c], (k, b, c, "a note outside the chord")
+        assert 3 <= abs(a[0] - b[0]) <= 9, (k, a, b, "too close to the tune, or too far")
+    rels = [n[0] for n in part]
+    assert max(rels) - min(rels) <= 14, (k, "fits a beginner's range")
+    lv = call("get_level", "harm:" + k)
+    assert [s["kind"] for s in lv["steps"]] == ["lesson", "scale", "harmony"] and lv["region"] == h["city"]
+assert sum(n[1] for n in Co.parse(Co.SONGS["clementine"]["notes"])) == 24, "eight bars of three, pick-up included"
+
+# ---------------------------------------------------------------------------------- the warm-up really is about five minutes
+def seconds(st):
+    if st["kind"] == "lesson":
+        return 0
+    if st["kind"] == "calm":
+        return 1.1 + st["seconds"]
+    if st["kind"] == "breath":
+        return 5.9 + st["goal"]
+    spb = 60 / st["bpm"]
+    one = max(1.6, spb * 4) + sum(n[1] for n in st["notes"]) * spb + .7
+    return 4.2 + one * (1 if st["kind"] == "song" or st.get("listen") is False else 2)
+
+
+days = [sum(seconds(s) for s in call("get_level", "warmup", "2026-12-%02d" % d)["steps"]) / 60 for d in range(1, 29)]
+print("warm-up minutes: %.1f to %.1f" % (min(days), max(days)))
+assert 4.4 <= min(days) and max(days) <= 5.6, days
+
+# ---------------------------------------------------------------------------------- resting costs nothing
+R = M["rules"] if "rules" in M else importlib.import_module("app.rules")
+assert R.streak_after("2026-12-10", 4, "2026-12-12") == 1 and R.streak_after("2026-12-10", 4, "2026-12-12", R.cover_day("2026-12-10")) == 5
+assert R.streak_now("2026-12-10", 4, "2026-12-12", "2026-12-11") == 4 and R.streak_now("2026-12-10", 4, "2026-12-13", "2026-12-11") == 0
+rest = person("rest@example.com", "Rest")
+as_user(rest)
+before = call("get_trip")
+r = ok(call("rest_stop", 120))
+after = call("get_trip")
+assert r["streak"] == 1 and after["progress"] == before["progress"] == {} and after["singer"]["minutes"] == 2
+as_user(None)
+assert denied("rest_stop", 5)
+
+# ---------------------------------------------------------------------------------- a name is never made from an email address
+nameless = person("private.person@example.com")
+as_user(nameless)
+ok(call("save_singer", {"settings": {"board": True}}))
+as_user(None)
+assert "rivate" not in json.dumps(call("get_board")), "the leaderboard showed part of an email address"
+
+# ---------------------------------------------------------------------------------- the teacher's page
+import anvil  # noqa: E402
+
+
+def wav(secs, rate=16000):
+    n = int(secs * rate)
+    d = b"\0\0" * n
+    h = b"RIFF" + (36 + len(d)).to_bytes(4, "little") + b"WAVEfmt " + (16).to_bytes(4, "little") + (1).to_bytes(2, "little") * 2 \
+        + rate.to_bytes(4, "little") + (rate * 2).to_bytes(4, "little") + (2).to_bytes(2, "little") + (16).to_bytes(2, "little") + b"data" + len(d).to_bytes(4, "little")
+    return anvil.BlobMedia("text/html", h + d, name="my full name.wav")
+
+
+def fresh():
+    for k in [k for k in list(anvil.server.session._d) if k.startswith("rate_")]:
+        del anvil.server.session[k]
+
+
+tea, other = person("teacher@example.com", "Ms. Rivera"), person("other@example.com", "Mr. Else")
+HW = {"title": "Week one", "kind": "five", "low": 57, "high": 69, "tries": 3, "due": "2027-01-10", "note": "Softly.", "teacher": "Ms. Rivera"}
+as_user(None)
+assert denied("studio_home") and denied("studio_save_homework", HW) and denied("melody_save", {})
+as_user(tea)
+bad(call("studio_save_homework", dict(HW, teacher="me@example.com")), "no email address as a signature")
+bad(call("studio_save_homework", dict(HW, high=60)), "range too small")
+bad(call("studio_save_homework", dict(HW, kind="nonsense")))
+h1 = ok(call("studio_save_homework", HW))
+lv = call("studio_level", "try:" + h1["id"])
+assert lv["do"] == 57 and len(lv["steps"]) == 6 and lv["do"] + max(n[0] for n in lv["steps"][-1]["notes"]) == 69, "the exercise covers exactly the chosen range"
+assert call("studio_level", "try:" + ok(call("studio_save_homework", dict(HW, kind="harm:twinkle")))["id"])["steps"][-1]["kind"] == "harmony"
+as_user(None)
+fresh()
+p = ok(call("homework_peek", h1["code"].lower()))["homework"]
+assert p["teacher"] == "Ms. Rivera" and "teacher@" not in json.dumps(p) and "id" not in p and "student" not in json.dumps(p)
+bad(call("homework_peek", "AAAAAAAA"))
+for wrong in ["", "sam@example.com", "06 12 34 56 78", "https://x.y"]:
+    bad(call("homework_join", h1["code"], wrong), wrong)
+sam = ok(call("homework_join", h1["code"], "Sam"))["token"]
+sam2 = ok(call("homework_join", h1["code"], "sam"))["token"]
+assert sam not in json.dumps([dict(r) for r in T.homework_students.search()], default=str), "only a hash of the key is stored"
+ATT = {"score": .8, "seconds": 60, "notes": [{"m": 60, "n": 6, "good": 6, "kind": ""}, {"m": 67, "n": 6, "good": 1, "kind": "low"}, {"m": 999, "n": 1, "good": 1}, {"m": 64, "n": 2, "good": 1, "kind": "<b>"}]}
+ok(call("homework_attempt", h1["code"], sam, ATT))
+bad(call("homework_attempt", h1["code"], "x" * 32, ATT), "a made-up key")
+bad(call("homework_attempt", h1["code"], None, ATT))
+mine = ok(call("homework_mine", h1["code"], sam))["mine"]
+assert mine["tries"] == 1 and [n["m"] for n in mine["notes"]] == [60, 64, 67] and mine["notes"][2]["kind"] == "low" and mine["notes"][1]["kind"] == ""
+assert ok(call("homework_mine", h1["code"], sam2))["mine"]["name"] == "sam" and "(2)" not in json.dumps(call("homework_mine", h1["code"], sam2)), "a student learns nothing about the others"
+bad(call("homework_clip", h1["code"], sam, wav(63)), "over a minute")
+bad(call("homework_clip", h1["code"], sam, anvil.BlobMedia("audio/wav", b"<html>" * 50, name="x")), "not a recording")
+ok(call("homework_clip", h1["code"], sam, wav(20)))
+as_user(tea)
+d = ok(call("studio_homework", h1["id"]))["homework"]
+assert [s["name"] for s in d["students"]] == ["Sam", "sam (2)"] and d["students"][0]["clip"] and "token" not in json.dumps(d)
+sid = d["students"][0]["id"]
+clip = anvil.server.call("studio_clip", sid)
+assert clip.content_type == "audio/wav" and clip.name == "clip.wav", "the sender's file name and type are dropped"
+same = dict(mine)
+same.pop("name")
+assert all(d["students"][0][k] == v for k, v in same.items() if k not in ("clip", "clip_at")), "student and teacher see the same row"
+# another teacher, a singer and a guest can't read or change any of it
+for who in (other, None):
+    as_user(who)
+    if who is None:
+        assert denied("studio_homework", h1["id"]) and denied("studio_clip", sid)
+        continue
+    bad(call("studio_homework", h1["id"]))
+    bad(call("studio_delete", h1["id"]))
+    bad(call("studio_close", h1["id"], True))
+    bad(call("studio_remove_student", sid))
+    bad(call("studio_save_homework", dict(HW, id=h1["id"])))
+    assert anvil.server.call("studio_clip", sid) is None and call("studio_level", "try:" + h1["id"]) is None and not call("studio_home")["homework"]
+# clips go after 60 days; leaving deletes everything
+T.homework_students.get_by_id(sid)["clip_at"] = now - dt.timedelta(days=61)
+as_user(tea)
+call("studio_home")
+assert anvil.server.call("studio_clip", sid) is None
+as_user(None)
+ok(call("homework_leave", h1["code"], sam))
+bad(call("homework_mine", h1["code"], sam))
+assert len(T.homework_attempts.search()) == 0
+as_user(tea)
+ok(call("studio_close", h1["id"], True))
+as_user(None)
+bad(call("homework_join", h1["code"], "Late"))
+bad(call("homework_attempt", h1["code"], sam2, ATT))
+# the teacher's own songs
+as_user(tea)
+SONG = {"title": "Our round", "bpm": 90, "notes": [[0, 1, "la", None], [None, 1, "", None], [4, 2, "la", None]]}
+bad(call("melody_save", SONG), "the right to use it must be ticked")
+m1 = ok(call("melody_save", dict(SONG, rights=True)))["id"]
+for n in ([[0, 1]], [[0, 1], [40, 1]], [[0, 1], ["x", 1]], [[0, 99], [1, 1]], "abc", [[0, 1]] * 300):
+    bad(call("melody_save", dict(SONG, rights=True, notes=n)), str(n)[:40])
+h2 = ok(call("studio_save_homework", dict(HW, kind="mel:" + m1)))
+assert call("studio_level", "mel:" + m1)["steps"][0]["notes"][2][0] == 4
+as_user(other)
+bad(call("melody_get", m1))
+bad(call("melody_delete", m1))
+bad(call("melody_save", dict(SONG, id=m1)))
+bad(call("studio_save_homework", dict(HW, kind="mel:" + m1)), "another teacher's song")
+assert call("studio_level", "mel:" + m1) is None and call("get_level", "mel:" + m1) is None
+assert "Our round" not in anvil.server.call("get_content")["json"], "never in the public songbook"
+as_user(tea)
+ok(call("melody_delete", m1))
+assert T.homework.get(code=h2["code"])["spec"] == {} and T.homework.get(code=h2["code"])["closed"]
+ok(call("studio_homework", h2["id"]))
+ok(call("studio_delete", h1["id"]))
+assert not [s for s in T.homework_students.search() if s["homework"] is None]
+# the free studio's limits, once payments are on (the full studio is what the unlock adds)
+L = M["Lifetime"]
+real = L.unlocked
+L.unlocked = lambda user=None, **k: False
+for h in T.homework.search(teacher=tea):
+    h.delete()
+hs = [ok(call("studio_save_homework", HW)) for _ in range(2)]
+bad(call("studio_save_homework", HW), "two open homeworks in the free studio")
+as_user(None)
+fresh()
+for n in "abc":
+    ok(call("homework_join", hs[0]["code"], n))
+bad(call("homework_join", hs[0]["code"], "d"), "three students in the free studio")
+L.unlocked = real
+ok(call("homework_join", hs[0]["code"], "d"))
+
+# ---------------------------------------------------------------------------------- duets
+fresh()
+D = {"song": "twinkle", "part": "tune", "do": 60, "name": "Ana", "late": 120, "lead": 2.5}
+as_user(None)
+assert denied("duet_create", D, wav(5))
+as_user(ana)
+for wrong in (dict(D, song="mel:1"), dict(D, name="ana@example.com"), dict(D, name=""), dict(D, part="second", song="grace"), dict(D, do="x")):
+    bad(call("duet_create", wrong, wav(5)), str(wrong))
+bad(call("duet_create", D, wav(77)))
+bad(call("duet_create", D, None))
+key = ok(call("duet_create", D, wav(33)))["key"]
+as_user(None)
+v = ok(call("duet_open", key))["duet"]
+assert v["name"] == "Ana" and not v["mine"] and "@" not in json.dumps(v) and v["other"] == "second"
+bad(call("duet_open", key[:-1]))
+assert anvil.server.call("duet_audio", key, 1).length > 1000 and anvil.server.call("duet_audio", "nope" * 6, 1) is None
+bad(call("duet_answer", key, {"name": "x@y.z"}, wav(5)))
+tok = ok(call("duet_answer", key, {"name": "Friend", "late": 90}, wav(5)))["token"]
+bad(call("duet_answer", key, {"name": "Second"}, wav(5)), "one answer only")
+bad(call("duet_take_back", key, "wrong"))
+as_user(bob)
+bad(call("duet_take_back", key))
+bad(call("duet_delete", key))
+assert call("duet_mine") == []
+as_user(None)
+ok(call("duet_take_back", key, tok))
+assert ok(call("duet_open", key))["duet"]["answered"] is False and anvil.server.call("duet_audio", key, 2) is None
+as_user(ana)
+ok(call("duet_delete", key))
+bad(call("duet_open", key))
+for _ in range(5):
+    k5 = ok(call("duet_create", D, wav(3)))["key"]
+bad(call("duet_create", D, wav(3)), "five open duets")
+T.duets.get(key=k5)["expires"] = now - dt.timedelta(seconds=1)
+as_user(None)
+bad(call("duet_open", k5))
+assert anvil.server.call("duet_audio", k5, 1) is None, "an ended duet stops playing at once"
+call("get_board")
+assert T.duets.get(key=k5) is None, "and is deleted on the next visit"
+for u in (rest, nameless, tea, other):
+    for tb in (T.singers, T.homework, T.duets):
+        for x in list(tb.search()):
+            if (x["user"] if tb is T.singers else x["teacher"] if tb is T.homework else x["owner"]) == u:
+                x.delete()
 
 # ---------------------------------------------------------------------------------- Privacy & Terms
 if "legal_server" in M:
@@ -237,7 +456,9 @@ assert "email" in r["tables"]["users"] and "outfit" in r["tables"]["singers"] an
 
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
-PUBLIC = {"log_client_error", "get_me", "session_ping", "submit_feedback", "get_content", "get_level", "get_board", "legal_state", "legal_accept", "lifetime_status", "lifetime_confirm", "subscription_status", "subscription_confirm", "items_status", "items_checkout", "items_confirm"}
+PUBLIC = {"log_client_error", "get_me", "session_ping", "submit_feedback", "get_content", "get_level", "get_board", "legal_state", "legal_accept", "lifetime_status", "lifetime_confirm", "subscription_status", "subscription_confirm", "items_status", "items_checkout", "items_confirm",
+          "homework_peek", "homework_join", "homework_mine", "homework_attempt", "homework_clip", "homework_clip_delete", "homework_leave",
+          "duet_open", "duet_audio", "duet_answer", "duet_take_back"}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

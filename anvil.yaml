@@ -16,6 +16,93 @@ db_schema:
     indexes: []
     server: full
     title: App settings
+  duets:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: key
+      type: string
+    - admin_ui:
+        order: 1
+        width: 200
+      name: owner
+      target: users
+      type: link_single
+    - admin_ui:
+        order: 2
+        width: 200
+      name: song
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: part
+      type: string
+    - admin_ui:
+        order: 4
+        width: 200
+      name: do
+      type: number
+    - admin_ui:
+        order: 5
+        width: 200
+      name: name
+      type: string
+    - admin_ui:
+        order: 6
+        width: 200
+      name: late
+      type: number
+    - admin_ui:
+        order: 7
+        width: 200
+      name: lead
+      type: number
+    - admin_ui:
+        order: 8
+        width: 200
+      name: audio
+      type: media
+    - admin_ui:
+        order: 9
+        width: 200
+      name: name2
+      type: string
+    - admin_ui:
+        order: 10
+        width: 200
+      name: late2
+      type: number
+    - admin_ui:
+        order: 11
+        width: 200
+      name: audio2
+      type: media
+    - admin_ui:
+        order: 12
+        width: 200
+      name: answer_at
+      type: datetime
+    - admin_ui:
+        order: 13
+        width: 200
+      name: answer_hash
+      type: string
+    - admin_ui:
+        order: 14
+        width: 200
+      name: created
+      type: datetime
+    - admin_ui:
+        order: 15
+        width: 200
+      name: expires
+      type: datetime
+    indexes: []
+    server: full
+    title: Duets
   error_log:
     client: none
     columns:
@@ -115,6 +202,147 @@ db_schema:
     indexes: []
     server: full
     title: Feedback
+  homework:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: teacher
+      target: users
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: code
+      type: string
+    - admin_ui:
+        order: 2
+        width: 200
+      name: title
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: note
+      type: string
+    - admin_ui:
+        order: 4
+        width: 200
+      name: spec
+      type: simpleObject
+    - admin_ui:
+        order: 5
+        width: 200
+      name: due
+      type: string
+    - admin_ui:
+        order: 6
+        width: 200
+      name: tries
+      type: number
+    - admin_ui:
+        order: 7
+        width: 200
+      name: signature
+      type: string
+    - admin_ui:
+        order: 8
+        width: 200
+      name: closed
+      type: bool
+    - admin_ui:
+        order: 9
+        width: 200
+      name: created
+      type: datetime
+    indexes: []
+    server: full
+    title: Homework
+  homework_attempts:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: student
+      target: homework_students
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: when
+      type: datetime
+    - admin_ui:
+        order: 2
+        width: 200
+      name: day
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: score
+      type: number
+    - admin_ui:
+        order: 4
+        width: 200
+      name: seconds
+      type: number
+    - admin_ui:
+        order: 5
+        width: 200
+      name: hit
+      type: number
+    - admin_ui:
+        order: 6
+        width: 200
+      name: total
+      type: number
+    - admin_ui:
+        order: 7
+        width: 200
+      name: notes
+      type: simpleObject
+    indexes: []
+    server: full
+    title: Homework attempts
+  homework_students:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: homework
+      target: homework
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: nickname
+      type: string
+    - admin_ui:
+        order: 2
+        width: 200
+      name: token_hash
+      type: string
+    - admin_ui:
+        order: 3
+        width: 200
+      name: joined
+      type: datetime
+    - admin_ui:
+        order: 4
+        width: 200
+      name: clip
+      type: media
+    - admin_ui:
+        order: 5
+        width: 200
+      name: clip_at
+      type: datetime
+    indexes: []
+    server: full
+    title: Homework students
   item_purchases:
     client: none
     columns:
@@ -244,6 +472,43 @@ db_schema:
     indexes: []
     server: full
     title: Lifetime purchases
+  melodies:
+    client: none
+    columns:
+    - admin_ui:
+        order: 0
+        width: 200
+      name: teacher
+      target: users
+      type: link_single
+    - admin_ui:
+        order: 1
+        width: 200
+      name: title
+      type: string
+    - admin_ui:
+        order: 2
+        width: 200
+      name: bpm
+      type: number
+    - admin_ui:
+        order: 3
+        width: 200
+      name: notes
+      type: simpleObject
+    - admin_ui:
+        order: 4
+        width: 200
+      name: rights_at
+      type: datetime
+    - admin_ui:
+        order: 5
+        width: 200
+      name: created
+      type: datetime
+    indexes: []
+    server: full
+    title: Melodies
   progress:
     client: none
     columns:
@@ -589,9 +854,10 @@ db_schema:
     server: full
     title: Users
 metadata:
-  description: "Free singing game: sing into your microphone, hit the notes and earn stars on a 40-stop road trip across America. Nothing is recorded."
-  logo_img: "asset:icon-512.png"
-  title: "PowerPipes: learn to sing on a road trip across America"
+  description: 'Free singing game: sing into your microphone, hit the notes and earn stars on a 40-stop road trip across America.
+    Nothing is recorded.'
+  logo_img: asset:icon-512.png
+  title: 'PowerPipes: learn to sing on a road trip across America'
 name: PowerPipes
 native_deps:
   head_html: |
@@ -657,9 +923,9 @@ native_deps:
     <link rel="stylesheet" href="_/theme/icons.css?v=13db977058">
     <link rel="stylesheet" href="_/theme/app.css?v=198936a849">
     <script src="_/theme/app-kit.js?v=ee7f8498c6"></script>
-    <script src="_/theme/pp-audio.js?v=1ebedd6e96"></script>
+    <script src="_/theme/pp-audio.js?v=828f278e27"></script>
     <script src="_/theme/pp-art.js?v=1751e29d6d"></script>
-    <script src="_/theme/pp-stage.js?v=ab0cfe4a97"></script>
+    <script src="_/theme/pp-stage.js?v=236ca738a4"></script>
 package_name: PowerPipes
 runtime_options:
   client_version: '3'

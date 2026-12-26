@@ -40,13 +40,15 @@ def admin_levels(include_demo=False):
             passed[k] = passed.get(k, 0) + 1
         stars[k] = stars.get(k, 0) + (s["stars"] or 0)
     rows = []
-    keys = list(Content.ORDER) + ["song:" + k for k in Content.SONG_ORDER] + ["warmup"]
+    keys = list(Content.ORDER) + ["song:" + k for k in Content.SONG_ORDER] + ["harm:" + k for k in Content.HARMONY_ORDER] + ["warmup"]
     for k in keys:
         if k in Content.LEVELS:
             lv = Content.LEVELS[k]
             title, where = lv["title"], "%s, stop %d" % (Content.CITIES[lv["region"]][0], lv["n"])
         elif k.startswith("song:"):
             title, where = Content.SONGS[k[5:]]["title"], "Songbook"
+        elif k.startswith("harm:"):
+            title, where = Content.SONGS[k[5:]]["title"] + ", second voice", "Harmony"
         else:
             title, where = "Daily warm-up", "Practice"
         n = int(plays.get(k, 0))
