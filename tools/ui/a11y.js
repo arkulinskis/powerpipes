@@ -9,8 +9,8 @@
    Resolves to {ok, log}. Keep log lines ASCII (the Windows console). */
 (async function () {
   /*AXE*/
-  const PUBLIC = ['#landing', '#auth', '#auth/signup', '#tour', '#songs'];  // add the app's public pages
-  const MEMBER = ['#tour', '#songs', '#practice/tuner', '#practice/range', '#practice/breath', '#voice', '#profile'];                  // add every member page
+  const PUBLIC = ['#landing', '#auth', '#auth/signup', '#tour', '#songs', '#homework', '#then', '#duet', '#practice/slides'];  // add the app's public pages
+  const MEMBER = ['#tour', '#songs', '#practice/tuner', '#practice/range', '#practice/breath', '#voice', '#profile', '#teach', '#melody', '#duet'];  // add every member page
   const log = [], bad = [];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   async function until(fn, what, ms) {

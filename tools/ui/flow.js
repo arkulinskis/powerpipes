@@ -35,16 +35,24 @@
 
   try {
     // ---- landing (visitors): the hero stage is live
-    await page('#landing', () => $('.lp-hero'), 'landing');
-    ok($('.lp-hero a[href="#auth/signup"]'), 'landing: hero with a sign-up link');
-    await until(() => $('.lp-stage canvas'), 'hero stage canvas');
-    ok(true, 'landing: Pip sings Yankee Doodle on the hero stage');
+    await page('#landing', () => $('.ppn-hero'), 'landing');
+    ok($('.ppn-hero a[href="#tour"]'), 'landing: hero with a start link');
+    $$('.ppn-notes button')[4].click();
+    await until(() => $$('.ppn-notes button')[4].classList.contains('on') && /So, /.test($('.ppn-say').textContent), 'the note so');
+    $('.ppn-notes').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await until(() => $$('.ppn-notes button')[5].classList.contains('on'), 'arrow key');
+    ok(true, 'landing: the pipes play by click and by arrow key');
+    await until(() => $('.ppn-demo canvas') && $('.pp-sv-svg'), 'demo stage and example line');
+    ok(true, 'landing: the pretend singer and the example line');
 
     // ---- a guest starts the trip: the map, a locked stop, the first stop's card
     window.PP.test.mute = true;
-    await click('.lp-hero a.ui-btn.primary');
-    await until(() => location.hash === '#tour' && window.UI_READY && $$('.pp-node').length === 40, 'the map with 40 stops', 30000);
-    ok($('.pp-node.current'), 'tour: 40 stops, the first one is current');
+    await click('.ppn-hero a.ui-btn.primary');
+    await until(() => location.hash === '#tour' && window.UI_READY && $$('.pp-node').length === 5 && $$('.ppn-citybtn button').length === 8, 'the first city', 30000);
+    ok($('.pp-node.current'), 'tour: eight cities, five stops, the first one is current');
+    await click('button', 'Show all 40 stops');
+    await until(() => $$('.pp-node').length === 40, 'all 40 stops');
+    ok(true, 'tour: the long map shows all 40 stops');
     ok($('.pp-guest-note') && $('.pp-guest-note').offsetParent, 'tour: guests are told their trip stays in this browser');
     await until(() => $$('.pp-leader').length >= 3, 'leaderboard with demo singers');
     ok(true, 'tour: leaderboard shows the demo singers');
@@ -54,7 +62,7 @@
     $('.pp-node.current').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await until(() => $('.pp-levelcard'), 'level card');
     ok(/stop 1 of 5/.test($('.pp-levelcard').textContent), 'tour: a stop opens its card');
-    window.PP.test.auto = true; window.PP.test.speed = 6;
+    window.PP.test.auto = true; window.PP.test.speed = 2.5;
     await click('.pp-levelcard .anvil-role-btn-primary button');
     await until(() => $('.pp-voicepick'), 'voice pick dialog', 30000);
     ok(true, 'play: asks where your voice sits before the first song');
@@ -72,7 +80,7 @@
     ok(/Badge: First note/.test($('.pp-results').textContent), 'results: the First note badge');
     await click('.pp-results button', 'Map');
     await until(() => location.hash === '#tour' && window.UI_READY && $('.pp-node.done'), 'back on the map', 30000);
-    ok(+$('.pp-mini-stats .anvil-role-stat-num').textContent >= 1, 'tour: stars counted, stop 1 done');
+    ok(/[1-9]/.test($('.ppn-nums').textContent), 'tour: stars counted, stop 1 done');
     window.PP.test.auto = false; window.PP.test.speed = 1;
 
     // ---- songbook
@@ -83,10 +91,10 @@
     ok(true, 'songs: the level filter works');
 
     // ---- practice room (the fake microphone)
-    await page('#practice/range', () => $('.pp-mirror-off'), 'practice');
-    await click('.pp-mirror-off button');
-    await until(() => !$('.pp-mirror-off').offsetParent && $('.pp-mirror canvas'), 'microphone on', 20000);
-    ok(true, 'practice: the range finder turns the microphone on');
+    await page('#practice/range', () => byText('button', 'Start the two-minute check'), 'practice');
+    await click('button', 'Start the two-minute check');
+    await until(() => $('.ppn-range canvas'), 'microphone on', 20000);
+    ok(true, 'practice: the range check starts');
 
     // ---- your voice
     await page('#voice', () => $$('.pp-outfit').length === 9, 'voice');
@@ -101,12 +109,12 @@
     const tick = $('.au-card input[type=checkbox]');
     if (tick && !tick.checked) tick.click();
     await click('.anvil-role-btn-block button', 'Create account');
-    await until(() => location.hash === '#tour' && window.UI_READY && $$('.pp-node').length === 40, 'signed in on the map', 40000);
+    await until(() => location.hash === '#tour' && window.UI_READY && $$('.pp-node').length >= 5, 'signed in on the map', 40000);
     ok($('.pp-node.done'), 'sign-up: the guest trip moved into the account');
     ok($('.anvil-role-avatar button') && /FT/.test($('.anvil-role-avatar button').textContent), 'header: account button with initials');
     await page('#voice', () => $$('.pp-outfit').length === 9, 'voice (member)');
-    ok($$('.pp-settings input[type=checkbox]').length === 2, 'voice: members can join the leaderboard');
-    $$('.pp-settings input[type=checkbox]')[1].click();
+    ok($$('.pp-settings input[type=checkbox]').length === 4, 'voice: quiet house, breaks, octaves and the leaderboard');
+    $$('.pp-settings input[type=checkbox]')[0].click();
     await until(() => /Saved/.test(document.body.textContent), 'setting saved');
     ok(true, 'voice: settings save');
 

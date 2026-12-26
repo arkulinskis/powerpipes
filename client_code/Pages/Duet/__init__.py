@@ -155,6 +155,7 @@ class Duet(DuetTemplate):
             self.lead_label.text = "%s sang %s. You sang %s." % (d["name"], PART[d["part"]], PART[d["other"]])
             self._review(j)
             return
+        self._song_length(d)
         first = self._part(1, d["name"], d["late"])
         if both:
             self.lead_label.text = "%s sang %s, %s sang %s." % (d["name"], PART[d["part"]], d["name2"], PART[d["other"]])
@@ -179,7 +180,6 @@ class Duet(DuetTemplate):
             self.hear_first.text = "Hear %s's part" % d["name"]
             self.join_button.text = "Sing " + PART[d["other"]]
             self.join_box.visible = True
-        self._song_length(d)
         self.share_box.visible = d["mine"] and not both
         self.link_box.text = router.full("duet", self.key)
         self.ends_label.text = "Only people with this link can hear it. " + ends

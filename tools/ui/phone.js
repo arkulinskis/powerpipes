@@ -25,7 +25,7 @@
     log.push((w > vw + 1 ? 'WIDE ' : 'ok   ') + hash + ' (' + w + ')');
   }
   try {
-    for (const h of ['#landing', '#auth', '#auth/signup', '#tour', '#songs', '#practice/tuner', '#voice']) await check(h);
+    for (const h of ['#landing', '#auth', '#auth/signup', '#tour', '#songs', '#practice/tuner', '#voice', '#homework', '#then', '#duet', '#practice/slides']) await check(h);
     // sign up so the member pages can be checked too
     location.hash = '#auth/signup';
     await until(() => window.UI_READY && $$('.au-card input').length >= 3, 'sign-up form');
@@ -34,7 +34,7 @@
     const tick = $('.au-card input[type=checkbox]'); if (tick && !tick.checked) tick.click();
     $$('.anvil-role-btn-block button').find((b) => /Create account/.test(b.textContent)).click();
     await until(() => location.hash === '#tour' && window.UI_READY, 'signed in', 30000);
-    for (const h of ['#tour', '#songs', '#practice/range', '#voice', '#profile']) await check(h);
+    for (const h of ['#tour', '#songs', '#practice/range', '#voice', '#profile', '#teach', '#melody', '#duet']) await check(h);
     log.push(bad.length ? 'PROBLEMS: ' + bad.join(' | ') : 'PASSED');
     return { ok: !bad.length, log: log };
   } catch (e) {
