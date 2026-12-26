@@ -77,6 +77,8 @@ class Voice(VoiceTemplate):
         self.latency_dd.selected_value = st["latency"]
         self.fold_box.checked = bool(st["fold"])
         self.board_box.checked = bool(st["board"])
+        self.quiet_box.checked = bool(st["quiet"])
+        self.rest_check.checked = bool(st["rest"])
         self.board_box.visible = bool(state.me())
 
     def _pick_outfit(self, key, **event_args):
@@ -115,3 +117,11 @@ class Voice(VoiceTemplate):
     @handle("board_box", "change")
     def board_box_change(self, **event_args):
         self._save("board", bool(self.board_box.checked))
+
+    @handle("quiet_box", "change")
+    def quiet_box_change(self, **event_args):
+        self._save("quiet", bool(self.quiet_box.checked))
+
+    @handle("rest_check", "change")
+    def rest_check_change(self, **event_args):
+        self._save("rest", bool(self.rest_check.checked))

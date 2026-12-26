@@ -15,6 +15,11 @@
     <anvil-component type="Label" name="unlocks_label" prop:role='["pp-unlock-text"]'></anvil-component>
   </div>
   <anvil-component type="Label" name="next_outfit_label" prop:role='["fine-print"]'></anvil-component>
+  <div class="ui-row ppn-more">
+    <anvil-component type="Button" name="line_button" prop:role='["btn", "btn-sm"]' prop:text="See the slide"></anvil-component>
+    <anvil-component type="Button" name="record_button" prop:role='["btn", "btn-sm", "ic-mic"]' prop:text="Record the next try"></anvil-component>
+  </div>
+  <div class="ppn-results-view"><anvil-component type="PowerPipes.Components.SlideView" name="view"></anvil-component></div>
   <div class="ui-row end pp-dlg-actions">
     <anvil-component type="Button" name="map_button" prop:text="Map" prop:role='["btn", "btn-ghost", "ic-route"]'></anvil-component>
     <anvil-component type="Button" name="again_button" prop:text="Sing again" prop:role='["btn"]'></anvil-component>

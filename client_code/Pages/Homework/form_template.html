@@ -1,0 +1,62 @@
+<anvil-form layout="PowerPipes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ppn-hw">
+      <div class="ppn-code" anvil:name="code_box">
+        <h1>Singing homework</h1>
+        <p class="muted">Your teacher gave you a link or a code with eight letters and numbers.</p>
+        <label class="ui-field"><span>Homework code</span><anvil-component type="TextBox" name="code_input" prop:role='["ppn-code-in"]' prop:placeholder="ABCD2345"></anvil-component></label>
+        <anvil-component type="Button" name="open_button" prop:role='["btn", "btn-primary", "btn-lg"]' prop:text="Open my homework"></anvil-component>
+        <anvil-component type="RepeatingPanel" name="known_panel" prop:role='["ppn-lines"]' prop:item_template="PowerPipes.Items.CodeRow"></anvil-component>
+        <p class="fine-print">Are you a teacher? <a href="#teach">Make a homework</a></p>
+      </div>
+
+      <div anvil:name="sheet" class="ppn-sheet">
+        <div class="ppn-sheet-head">
+          <h1><anvil-component type="Label" name="title_label"></anvil-component></h1>
+          <anvil-component type="Label" name="from_label" prop:role='["muted"]'></anvil-component>
+        </div>
+        <dl class="ppn-facts">
+          <div><dt>Sing</dt><dd><anvil-component type="Label" name="what_label"></anvil-component></dd></div>
+          <div><dt>How often</dt><dd><anvil-component type="Label" name="tries_label"></anvil-component></dd></div>
+          <div><dt>Until</dt><dd><anvil-component type="Label" name="due_label"></anvil-component></dd></div>
+        </dl>
+        <anvil-component type="Label" name="note_label" prop:role='["ppn-note"]'></anvil-component>
+        <div class="ppn-join" anvil:name="join_box">
+          <div>
+            <h2>What your teacher will see</h2>
+            <ul class="ppn-sees">
+              <li>The first name or nickname you type here</li>
+              <li>Each attempt: the day, the score and how long you sang</li>
+              <li>Which notes landed, and which slid, stayed low or were missed</li>
+            </ul>
+            <h2>What stays with you</h2>
+            <ul class="ppn-sees no">
+              <li>Your voice. No sound is sent unless you press "Send this clip" yourself</li>
+              <li>Everything else you do in PowerPipes</li>
+              <li>Other students can't see you, and nobody can write to you here</li>
+            </ul>
+          </div>
+          <div class="ppn-form">
+            <label class="ui-field"><span>First name or nickname</span><anvil-component type="TextBox" name="nick_input"></anvil-component></label>
+            <anvil-component type="Button" name="join_button" prop:role='["btn", "btn-primary", "btn-lg"]' prop:text="Join this homework"></anvil-component>
+            <p class="fine-print">No account, no email address. You can leave any time, and leaving deletes what was sent. If you're a child, join together with a parent.</p>
+          </div>
+        </div>
+        <div class="ppn-mine-box" anvil:name="mine_box">
+          <div class="ppn-go">
+            <anvil-component type="Button" name="sing_button" prop:role='["btn", "btn-primary", "btn-lg", "ic-mic"]' prop:text="Sing it now"></anvil-component>
+            <anvil-component type="CheckBox" name="record_check" prop:text="Record this try, so I can listen and decide whether to send it"></anvil-component>
+          </div>
+          <anvil-component type="Label" name="progress_label" prop:role='["ppn-progress"]'></anvil-component>
+          <h2>Exactly what your teacher sees about you</h2>
+          <anvil-component type="PowerPipes.Components.Attempts" name="attempts"></anvil-component>
+          <div class="ppn-clip" anvil:name="clip_box">
+            <anvil-component type="Label" name="clip_label" prop:role='["pp-tip"]'></anvil-component>
+            <anvil-component type="Button" name="clip_delete" prop:role='["btn", "btn-sm"]' prop:text="Delete my clip"></anvil-component>
+          </div>
+          <anvil-component type="Button" name="leave_button" prop:role='["btn", "btn-ghost", "btn-sm"]' prop:text="Leave and delete everything I sent"></anvil-component>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

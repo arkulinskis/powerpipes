@@ -11,10 +11,14 @@ ADVICE = {3: "Gold pipes all the way. Pip is doing a little dance.",
 
 
 class Results(ResultsTemplate):
-    """After a level: stars, the score, a streak, what was unlocked. Returns "next", "again", "map" or "songs"."""
+    """After a level: stars, the score, a streak, what was unlocked. "See the slide" opens the singer's own line.
+    Returns "next", "again", "record", "map", "songs" or "then"."""
 
-    def __init__(self, result, level, **properties):
+    def __init__(self, result, level, lines=None, **properties):
         super().__init__(**properties)
+        self._lines, self._do = lines or [], level.get("do") or 60
+        self.line_button.visible = bool(self._lines)
+        self.view.visible = False
         r, lv = result, level
         stars = int(r.get("stars") or 0)
         outfit = game.singer().get("outfit") or "scarf"
@@ -48,18 +52,33 @@ class Results(ResultsTemplate):
         self.next_outfit_label.text = ("%d more stars for the %s" % (nxt["need"] - (r.get("total_stars") or 0), nxt["name"])
                                        if nxt and is_trip else "")
         self.next_outfit_label.visible = bool(self.next_outfit_label.text)
-        self._kind = "trip" if is_trip else "songs" if str(lv.get("key", "")).startswith("song:") else "warmup"
+        self._kind = "trip" if is_trip else "songs" if str(lv.get("key", ""))[:5] in ("song:", "harm:") else "warmup"
+        self.record_button.visible = self._kind == "songs"
         if self._kind == "trip":
             self.next_button.visible = stars >= 1
         elif self._kind == "songs":
             self.next_button.text = "Songbook"
         else:
-            self.next_button.text = "On to the trip"
+            self.next_button.text = "Now the next stop"
+            self.advice_label.text = "Your voice is awake. Start gently and drink something."
         if stars:
             pp.jingle("win" if stars == 3 else "ok")
         else:
             pp.jingle("nope")
         state.live(self.head_label)
+
+    @handle("line_button", "click")
+    def line_button_click(self, **event_args):
+        self.view.visible = not self.view.visible
+        self.line_button.text = "Hide my line" if self.view.visible else "See the slide"
+        if self.view.visible:
+            self.view.show(self._lines, self._do, game.settings())
+        else:
+            self.view.clear()
+
+    @handle("record_button", "click")
+    def record_button_click(self, **event_args):
+        self.raise_event("x-close-alert", value="record")
 
     @handle("map_button", "click")
     def map_button_click(self, **event_args):
@@ -71,4 +90,4 @@ class Results(ResultsTemplate):
 
     @handle("next_button", "click")
     def next_button_click(self, **event_args):
-        self.raise_event("x-close-alert", value="songs" if self._kind == "songs" else "next" if self._kind == "trip" else "map")
+        self.raise_event("x-close-alert", value="songs" if self._kind == "songs" else "next")

@@ -283,6 +283,22 @@
     }
     return '<svg class="pp-map-svg" viewBox="0 0 ' + MAPW + ' ' + H + '" width="100%" role="group" aria-label="The road trip: ' + pts.length + ' stops across America">' + s + '</svg>';
   }
+  // a piano from low to high with every sung note coloured: gold = right on, blue = some of the time, red = needs a look
+  ART.keys = function (list) {
+    if (typeof list === 'string') list = JSON.parse(list);
+    if (!list.length) return '';
+    var by = {}, lo = 200, hi = 0; list.forEach(function (n) { by[n.m] = n; lo = Math.min(lo, n.m); hi = Math.max(hi, n.m); });
+    lo = Math.floor((lo - 2) / 12) * 12; hi = Math.max(lo + 12, hi + 1); while ([1, 3, 6, 8, 10].indexOf(hi % 12) >= 0) hi++;
+    var W = 26, H = 92, x = 0, white = '', black = '', text = '';
+    function col(m) { var n = by[m]; if (!n) return ''; var r = n.good / n.n; return r >= 0.75 ? '#ffc531' : r >= 0.5 ? '#7ea2ff' : '#ef4b5d'; }
+    for (var m = lo; m <= hi; m++) {
+      if ([1, 3, 6, 8, 10].indexOf(m % 12) >= 0) { black += '<rect x="' + (x - 8) + '" y="1" width="16" height="56" rx="3" fill="' + (col(m) || '#14204a') + '" stroke="#14204a" stroke-width="2"/>'; continue; }
+      white += '<rect x="' + (x + 1) + '" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="4" fill="' + (col(m) || '#ffffff') + '" stroke="#8b98c4" stroke-width="1.5"/>';
+      if (m % 12 === 0) text += '<text x="' + (x + W / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" font-weight="800" font-family="Nunito, sans-serif" fill="#14204a">' + PP.letter(m) + '</text>';
+      x += W;
+    }
+    return '<svg viewBox="0 0 ' + x + ' ' + H + '" style="width:100%;max-width:' + x * 1.3 + 'px;display:block">' + white + black + text + '</svg>';
+  };
   PP.map = {
     mount: function (el, data, onPick) {
       var self = { el: el };

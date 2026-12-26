@@ -8,7 +8,7 @@
               demo (loops, no scoring callbacks), voiceFn (t -> midi), onStep, onPhase, onLesson, onDone, onMic}
      calm = a timed step without the microphone (stretch, breathe), harmony = you sing the second voice (step.notes) while the
      organ holds the tune (step.tune); the tune can never score, because no note of the two parts is the same (or an octave).
-     More opts: record (keep the takes of song steps: api.takes()), backing {buffer, gain, shift} (a friend's part instead of
+     More opts: record (keep the takes: api.takes(), api.recording()), backing {buffer, gain, shift} (a friend's part instead of
      the organ), quiet (Quiet house mode), high (the singer's top note), rest (suggest breaks -> onRest(reason)), marks.
      Every sung step leaves its line (PP.line reads it): api.lines().
    PP.Mirror(host, opts)  live pitch on a scrolling staff: modes tuner (with a target note), range (lowest/highest
@@ -214,8 +214,8 @@
       S.audioBase = base;
       if (opts.backing) PP.audio.sample(opts.backing.buffer, base, opts.backing.gain == null ? 0.9 : opts.backing.gain, (S.lead - (opts.backing.lead || 0)) + (opts.backing.shift || 0));
       else if (st.kind === 'song' && guide > 0 && !S.leak) scheduleNotes(S.notes, 0.3 * guide);
-      if (S.tune.length) scheduleNotes(S.tune, 0.3 * Math.max(0.5, guide));
-      if (opts.record && (st.kind === 'song' || st.kind === 'harmony')) PP.rec.start().then(function (ok) { S.rec = ok ? { base: base } : null; if (!ok) cb('onRec', false); });
+      if (S.tune.length && !opts.backing) scheduleNotes(S.tune, 0.3 * Math.max(0.5, guide));
+      if (opts.record) PP.rec.start().then(function (ok) { S.rec = ok ? { base: base } : null; if (!ok) cb('onRec', false); });
     }
     function stepScore() {
       var st = S.step;
@@ -565,6 +565,12 @@
       goOn: function () { if (S.hold) { S.hold = false; startStep(S.i + 1); } },
       lines: function () { return JSON.stringify(S.lines); },
       takes: function () { return S.takes; },
+      // everything recorded in this level as one small WAV ({blob, seconds, lead, late}), or null
+      recording: function (max) {
+        if (!S.takes.length) return null;
+        var one = PP.wav.join(S.takes, max || 76), line = S.lines.filter(function (l) { return l.i === S.takes[0].i; })[0];
+        return { blob: PP.wav.blob(one), seconds: one.data.length / one.sr, lead: S.takes[0].lead, late: line ? PP.duet.guess(line) : 120, take: S.takes[0] };
+      },
       soFar: function () { return JSON.stringify({ seconds: Math.round((now() - S.startedAt) / 1000), steps: S.scores }); },
       state: function () { return JSON.stringify({ i: S.i, phase: S.phase, over: S.over, steps: level.steps.length, scores: S.scores, paused: S.paused }); },
       setVoice: function (fn) { opts.voiceFn = fn; },

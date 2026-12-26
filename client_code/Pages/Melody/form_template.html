@@ -1,0 +1,27 @@
+<anvil-form layout="PowerPipes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ppn-mel">
+      <p><a href="#teach">Teacher studio</a></p>
+      <div class="ui-page-head"><div><h1><anvil-component type="Label" name="title_label" prop:text="Add a song"></anvil-component></h1>
+        <p class="muted">Open a file, or write the melody with the buttons. The app doesn't work out a melody from a sound recording.</p></div></div>
+      <div class="ppn-file">
+        <label class="ui-btn"><i class="ic ic-music"></i>Open a MIDI or MusicXML file<input type="file" accept=".mid,.midi,.musicxml,.xml,.mxl" anvil:dom-node="file"></label>
+        <label class="ui-field" anvil:name="part_field"><span>Which part?</span><anvil-component type="DropDown" name="part_dd"></anvil-component></label>
+        <anvil-component type="Label" name="file_note" prop:role='["fine-print"]' prop:text="The file is read in your browser and isn't uploaded. Repeats aren't written out. 1 MB at most."></anvil-component>
+      </div>
+      <div class="ppn-mel-top">
+        <label class="ui-field"><span>Title</span><anvil-component type="TextBox" name="name_box"></anvil-component></label>
+        <label class="ui-field"><span>Beats a minute</span><anvil-component type="TextBox" name="bpm_box" prop:type="number"></anvil-component></label>
+      </div>
+      <anvil-component type="PowerPipes.Components.NoteEditor" name="editor"></anvil-component>
+      <div class="ppn-rights" anvil:name="rights_box">
+        <anvil-component type="CheckBox" name="rights_check" prop:text="I may use this song with my students: I wrote it, it is in the public domain, or I have permission."></anvil-component>
+        <p class="fine-print">It stays private to you and the students of your homework. It never joins the Songbook.</p>
+      </div>
+      <div class="ui-row">
+        <anvil-component type="Button" name="save_button" prop:role='["btn", "btn-primary", "btn-lg"]' prop:text="Save the song"></anvil-component>
+        <anvil-component type="Button" name="delete_button" prop:role='["btn", "btn-ghost"]' prop:text="Delete this song"></anvil-component>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

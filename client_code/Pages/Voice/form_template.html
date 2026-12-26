@@ -63,6 +63,12 @@
           <label class="ui-field"><span>Microphone delay</span>
             <anvil-component type="DropDown" name="latency_dd"></anvil-component></label>
         </div>
+        <div class="ppn-set">
+          <anvil-component type="CheckBox" name="quiet_box" prop:text="Quiet house mode"></anvil-component>
+          <p class="fine-print">For humming at night. Pip listens closely, measures the room for a second before you start (stay silent then), and the organ plays softly. A fan or a fridge is measured too, and ignored.</p>
+          <anvil-component type="CheckBox" name="rest_check" prop:text="Suggest a break"></anvil-component>
+          <p class="fine-print">After about eight minutes of singing, or when high notes keep missing, Pip asks whether you'd like to rest. It counts notes and minutes. It can't tell whether a voice is hurt.</p>
+        </div>
         <anvil-component type="CheckBox" name="fold_box" prop:text="Any octave counts (a child and a parent can sing the same tune)"></anvil-component>
         <anvil-component type="CheckBox" name="board_box" prop:text="Show my first name and stars on the leaderboard"></anvil-component>
         <p class="fine-print">If Pip always seems a beat late, raise the microphone delay. Bluetooth headphones need the most.</p>

@@ -6,43 +6,70 @@
           <h1>Practice room</h1>
           <p class="muted">No levels, no score. Just you, Pip and a live picture of your voice.</p>
         </div>
-        <anvil-component type="Button" name="warm_button" prop:text="Today's warm-up" prop:role='["btn", "ic-wind"]'></anvil-component>
+        <anvil-component type="Button" name="warm_button" prop:role='["btn", "ic-wind"]' prop:text="Warm-up of the day"></anvil-component>
       </div>
       <nav class="ui-tabs">
         <a href="#practice/tuner" anvil:name="tab_tuner"><i class="ic ic-mic"></i>Pitch mirror</a>
-        <a href="#practice/range" anvil:name="tab_range"><i class="ic ic-music"></i>Find your range</a>
+        <a href="#practice/range" anvil:name="tab_range"><i class="ic ic-music"></i>Find my range</a>
+        <a href="#practice/slides" anvil:name="tab_slides"><i class="ic ic-route"></i>See the slide</a>
         <a href="#practice/breath" anvil:name="tab_breath"><i class="ic ic-wind"></i>Breath meter</a>
       </nav>
-      <div class="pp-practice-grid">
+      <div class="ppn-slides" anvil:name="slides_page">
+        <div class="ppn-slides-pick">
+          <h2>The same jump, two ways</h2>
+          <p class="muted">Land on the note, or glide into it. Most singers slide without hearing it. Sing both and Pip draws the difference.</p>
+          <label class="ui-field"><span>How far to jump</span><anvil-component type="DropDown" name="jump_dd"></anvil-component></label>
+          <div class="ui-row">
+            <anvil-component type="Button" name="clean_button" prop:role='["btn", "btn-primary", "ic-mic"]' prop:text="Sing it clean"></anvil-component>
+            <anvil-component type="Button" name="glide_button" prop:role='["btn"]' prop:text="Glide it"></anvil-component>
+          </div>
+          <p class="fine-print">The blue part of your line is a slide: the time between starting to sing and reaching the note.</p>
+        </div>
+        <div class="ppn-slides-last">
+          <h2><anvil-component type="Label" name="last_title"></anvil-component></h2>
+          <anvil-component type="PowerPipes.Components.SlideView" name="last_view"></anvil-component>
+          <anvil-component type="Label" name="last_none" prop:role='["pp-tip"]' prop:text="Sing any stop, song or jump. Your own line shows up here, note by note."></anvil-component>
+        </div>
+      </div>
+      <div class="pp-practice-grid" anvil:name="live_page">
         <div class="pp-practice-main">
           <anvil-component type="PowerPipes.Components.Mirror" name="mirror"></anvil-component>
+          <div class="ppn-range-host" anvil:name="range_host"><anvil-component type="PowerPipes.Components.RangeCheck" name="check"></anvil-component></div>
           <div class="pp-mirror-off" anvil:name="off_box">
             <anvil-component type="Label" name="off_text" prop:role='["pp-tip"]'></anvil-component>
-            <anvil-component type="Button" name="start_button" prop:text="Turn on the microphone" prop:role='["btn", "btn-primary", "btn-lg", "ic-mic"]'></anvil-component>
+            <anvil-component type="Button" name="start_button" prop:role='["btn", "btn-primary", "btn-lg", "ic-mic"]' prop:text="Turn on the microphone"></anvil-component>
             <anvil-component type="Label" name="mic_error" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
             <p class="fine-print">Your voice is measured in this browser only. Nothing is recorded or uploaded.</p>
           </div>
         </div>
-        <div class="ui-card pp-practice-side">
+        <div class="pp-practice-side ppn-side">
           <h2><anvil-component type="Label" name="mode_title"></anvil-component></h2>
           <anvil-component type="Label" name="mode_text" prop:role='["pp-tip"]'></anvil-component>
 
           <div anvil:name="tuner_part" class="pp-part">
             <anvil-component type="Label" name="target_label" prop:role='["pp-target"]'></anvil-component>
             <div class="ui-row">
-              <anvil-component type="Button" name="down_button" prop:text="Lower" prop:role='["btn", "btn-sm"]'></anvil-component>
-              <anvil-component type="Button" name="hear_button" prop:text="Hear it" prop:role='["btn", "btn-sm", "ic-play"]'></anvil-component>
-              <anvil-component type="Button" name="up_button" prop:text="Higher" prop:role='["btn", "btn-sm"]'></anvil-component>
+              <anvil-component type="Button" name="down_button" prop:role='["btn", "btn-sm"]' prop:text="Lower"></anvil-component>
+              <anvil-component type="Button" name="hear_button" prop:role='["btn", "btn-sm", "ic-play"]' prop:text="Hear it"></anvil-component>
+              <anvil-component type="Button" name="up_button" prop:role='["btn", "btn-sm"]' prop:text="Higher"></anvil-component>
             </div>
           </div>
 
           <div anvil:name="range_part" class="pp-part">
+            <div class="ui-row" anvil:name="check_row">
+              <anvil-component type="Button" name="enough_button" prop:role='["btn", "btn-primary"]' prop:text="That's far enough"></anvil-component>
+              <anvil-component type="Button" name="again_button" prop:role='["btn", "ic-play"]' prop:text="Play it again"></anvil-component>
+            </div>
             <div class="pp-range-art"><anvil-component type="PowerPipes.Components.Art" name="range_art"></anvil-component></div>
             <anvil-component type="Label" name="range_label" prop:role='["pp-target"]'></anvil-component>
             <anvil-component type="Label" name="voice_label" prop:role='["fine-print"]'></anvil-component>
             <div class="ui-row">
-              <anvil-component type="Button" name="save_range_button" prop:text="Save my range" prop:role='["btn", "btn-primary"]' prop:enabled="false"></anvil-component>
-              <anvil-component type="Button" name="reset_range_button" prop:text="Start over" prop:role='["btn", "btn-sm"]'></anvil-component>
+              <anvil-component type="Button" name="save_range_button" prop:role='["btn", "btn-primary"]' prop:text="Move every song into this range"></anvil-component>
+              <anvil-component type="Button" name="reset_range_button" prop:role='["btn", "btn-sm"]' prop:text="Measure again"></anvil-component>
+            </div>
+            <div class="ppn-keys" anvil:name="keys_box">
+              <h3>Your songs sit here now</h3>
+              <anvil-component type="Label" name="keys_label" prop:role='["ppn-keys-text"]'></anvil-component>
             </div>
           </div>
 

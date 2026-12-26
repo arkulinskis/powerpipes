@@ -1,52 +1,74 @@
 <anvil-form layout="PowerPipes.Layouts.Shell">
   <anvil-block slot="content">
     <div class="page-landing">
-      <section class="lp-hero">
-        <div class="ui-wrap">
-          <div class="lp-hero-copy">
-            <h1>Learn to sing on a road trip <em>across America</em></h1>
-            <p class="lp-lead">Sing into the pipes and Pip the songbird flies on your voice. Hit the notes, earn stars,
-              and drive from Broadway to Hollywood, one city of songs at a time.</p>
-            <div class="lp-cta" anvil:name="guest_cta">
-              <a class="ui-btn primary lg" href="#tour">Start singing, it's free <i class="ic ic-arrow"></i></a>
-              <a class="ui-btn lg" href="#auth/signup">Create an account</a>
-            </div>
-            <div class="lp-cta" anvil:name="member_cta">
-              <a class="ui-btn primary lg" href="#tour">Back on the road <i class="ic ic-arrow"></i></a>
-            </div>
-            <div class="lp-proof">
-              <span><i class="ic ic-check"></i>Free, no ads</span>
-              <span><i class="ic ic-check"></i>Your voice never leaves your device</span>
-              <span><i class="ic ic-check"></i>Play as a guest</span>
-            </div>
+      <section class="ppn-hero">
+        <anvil-component type="PowerPipes.Components.HeroRoad" name="road"></anvil-component>
+        <div class="ui-wrap ppn-hero-copy">
+          <h1>Sing, and Pip <em>flies on your voice</em></h1>
+          <p class="lp-lead">Learn to sing in tune on a road trip across America: eight cities, forty stops, one brave little bird. Try the pipes now.</p>
+          <div class="lp-cta" anvil:name="guest_cta">
+            <a class="ui-btn primary lg" href="#tour">Start singing, it's free <i class="ic ic-arrow"></i></a>
           </div>
-          <div class="lp-stage-wrap">
-            <div class="lp-marquee" aria-hidden="true"><span>Now singing</span><b>Yankee Doodle</b></div>
-            <div class="lp-stage">
-              <anvil-component type="PowerPipes.Components.HeroDemo" name="demo"></anvil-component>
-            </div>
-            <div class="lp-stage-foot">
-              <anvil-component type="Button" name="live_button" prop:text="Sing to Pip yourself" prop:role='["btn", "ic-mic"]'></anvil-component>
-              <anvil-component type="Label" name="live_note" prop:role='["fine-print"]' prop:text="Pip is following a pretend singer. Press the button, allow the microphone, and sing any note."></anvil-component>
-            </div>
+          <div class="lp-cta" anvil:name="member_cta">
+            <a class="ui-btn primary lg" href="#tour">Back on the road <i class="ic ic-arrow"></i></a>
           </div>
         </div>
       </section>
 
-      <section class="lp-section" id="how">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>How a stop works</h2><p>Every stop on the map is a short lesson you pass by singing. Five to ten minutes a day is enough.</p></div>
-          <div class="lp-steps">
-            <div class="ui-card lp-step"><h3>Listen</h3><p class="muted">The pipe organ plays the phrase while a ghost Pip flies the notes, so you hear and see it first.</p></div>
-            <div class="ui-card lp-step"><h3>Sing it back</h3><p class="muted">Keep Pip inside each glowing pipe. Every tune is moved into your range, so nothing is too high or too low.</p></div>
-            <div class="ui-card lp-step"><h3>Earn your stars</h3><p class="muted">Half the notes earns a star and opens the next stop. Three stars is gold. Stars dress Pip in new outfits.</p></div>
+      <section class="nd-flow" id="how">
+        <div class="ui-wrap nd-split">
+          <div>
+            <h2 class="ppn-h2">Hear it, sing it, see it</h2>
+            <ol class="ppn-steps">
+              <li><b>Listen</b><span>The organ plays the phrase while a ghost Pip flies the notes.</span></li>
+              <li><b>Sing it back</b><span>Keep Pip inside each pipe. Every tune is moved into your range, so nothing is too high or too low.</span></li>
+              <li><b>Earn your stars</b><span>Half the notes opens the next stop. Three stars is gold, and stars dress Pip.</span></li>
+            </ol>
+            <p class="muted">Free, no ads, no account needed. Five to ten minutes a day is enough.</p>
           </div>
+          <figure class="ppn-fig">
+            <div class="ppn-demo"><anvil-component type="PowerPipes.Components.HeroDemo" name="demo"></anvil-component></div>
+            <figcaption>The real stage, with a pretend singer on Yankee Doodle.</figcaption>
+          </figure>
         </div>
       </section>
 
-      <section class="lp-section lp-trip-section">
+      <section class="nd-flow ppn-tint">
         <div class="ui-wrap">
-          <div class="lp-head"><h2>Eight cities, forty stops</h2><p>Each city teaches one skill and ends with a big finale: a whole song, start to finish.</p></div>
+          <div class="ppn-lead2">
+            <h2 class="ppn-h2">See the slide you can't hear</h2>
+            <p>Most people who think they sing out of tune slide into notes without noticing. Pip draws it: gold where you're on the note, blue where you slid into it, pink where you stayed beside it. Tap a note to hear why.</p>
+          </div>
+          <anvil-component type="PowerPipes.Components.SlideView" name="slide_demo"></anvil-component>
+          <p class="fine-print">An example line. Yours appears after every stop.</p>
+        </div>
+      </section>
+
+      <section class="nd-flow">
+        <div class="ui-wrap nd-split ppn-teachers">
+          <div>
+            <h2 class="ppn-h2">Teachers: know what happened at home</h2>
+            <p>Pick an exercise, a range and a number of tries. Share the code. Before the next lesson you see who sang, and which notes slid, sank or went missing.</p>
+            <ul class="ppn-ticks">
+              <li>Students need no account and no email address</li>
+              <li>They see exactly what you see, before they join</li>
+              <li>Bring your own songs from MIDI or MusicXML</li>
+              <li anvil:name="price_line"><anvil-component type="Label" name="price_label"></anvil-component></li>
+            </ul>
+            <div class="lp-cta"><a class="ui-btn lg" href="#teach">Open the teacher studio</a><a class="ui-btn ghost lg" href="#homework">I have a homework code</a></div>
+          </div>
+          <figure class="ppn-fig ppn-sample">
+            <div class="ppn-sample-in">
+              <anvil-component type="PowerPipes.Components.Attempts" name="sample"></anvil-component>
+            </div>
+            <figcaption>An example of one student's week.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="nd-flow ppn-tint">
+        <div class="ui-wrap">
+          <div class="ppn-lead2"><h2 class="ppn-h2">Eight cities, forty stops</h2><p>Each city teaches one skill and ends with a whole song, start to finish. Then there is a harmony stop: the organ holds the tune, you sing the second voice.</p></div>
           <ol class="lp-trip">
             <li><b>New York</b><span>Broadway Lights: your first notes</span></li>
             <li><b>Nashville</b><span>Music Row: scales</span></li>
@@ -60,35 +82,35 @@
         </div>
       </section>
 
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>More than a tuner</h2></div>
-          <div class="lp-feats">
-            <div class="lp-feature"><i class="ic ic-music"></i><h3>The Songbook</h3><p>Thirteen American classics, from Twinkle Twinkle to the national anthem, to sing any time.</p></div>
-            <div class="lp-feature"><i class="ic ic-mic"></i><h3>Practice room</h3><p>A live pitch mirror, a range finder that names your voice type, and a breath meter.</p></div>
-            <div class="lp-feature"><i class="ic ic-wind"></i><h3>Daily warm-up</h3><p>Humming, sirens and lip trills, different every day, and they keep your streak going.</p></div>
-            <div class="lp-feature"><i class="ic ic-star"></i><h3>Pip's wardrobe</h3><p>Stars unlock nine outfits, from a Nashville hat to a Hollywood crown.</p></div>
-            <div class="lp-feature"><i class="ic ic-trophy"></i><h3>Postcards and badges</h3><p>Finish a city and it mails you a postcard. Eleven badges to collect on the way.</p></div>
-            <div class="lp-feature"><i class="ic ic-headphones"></i><h3>Kind to beginners</h3><p>Any octave counts, you choose how close counts, and nobody else ever hears you.</p></div>
-          </div>
+      <section class="nd-flow">
+        <div class="ui-wrap ppn-more-list">
+          <h2 class="ppn-h2">Made for real homes and real voices</h2>
+          <dl>
+            <div><dt><a href="#practice/range">Find my range</a></dt><dd>A two-minute check, one note at a time. Every song then moves into the notes you have.</dd></div>
+            <div><dt><a href="#play/warmup">Warm-up of the day</a></dt><dd>Five gentle minutes before the game: breathing, humming, glides. Different every day.</dd></div>
+            <div><dt><a href="#duet">Duet by link</a></dt><dd>Record one part, send the link, and a friend sings the other over it.</dd></div>
+            <div><dt><a href="#then">Then and now</a></dt><dd>Keep a recording in your browser and hear it beside a new one a month later.</dd></div>
+            <div><dt><a href="#voice">Quiet house mode</a></dt><dd>Hum at night. Pip listens closely and the organ stays soft.</dd></div>
+            <div><dt>A break when you need one</dt><dd>When high notes keep missing or eight minutes have gone by, Pip suggests a rest. It never costs a star or a streak.</dd></div>
+          </dl>
         </div>
       </section>
 
-      <section class="lp-section">
-        <div class="ui-wrap">
-          <div class="lp-head"><h2>Questions</h2></div>
+      <section class="nd-flow ppn-tint">
+        <div class="ui-wrap ppn-faq">
+          <h2 class="ppn-h2">Questions</h2>
           <div class="lp-faq">
-            <details><summary>Is it free?</summary><p>Yes. Every city, song and practice tool is free, with no ads.</p></details>
-            <details><summary>Is my voice recorded?</summary><p>No. PowerPipes measures the pitch of your voice inside your browser, many times a second, and lets the sound go at once. No audio is recorded, stored or sent to us. Only your scores are saved.</p></details>
-            <details><summary>I can't sing at all. Is this for me?</summary><p>Most of all. Singing in tune is a skill you learn by listening and matching, and that's exactly what each stop practises. The first city starts with a single note.</p></details>
-            <details><summary>Do I need headphones?</summary><p>They help. With headphones the microphone hears only you, not the pipe organ. Without them, turn the organ down in Settings on the Voice page.</p></details>
-            <details><summary>Can children use it?</summary><p>Yes, as guests on a parent's device: the trip is kept in that browser and nothing personal is asked. Accounts are for people 16 and older. A child's voice setting puts the tunes at the right height.</p></details>
-            <details><summary>Does it work on my phone?</summary><p>Yes, in any modern browser that allows the microphone (Chrome, Safari, Edge, Firefox). A quiet room works best.</p></details>
+            <details><summary>Is it free?</summary><p><anvil-component type="Label" name="free_label" prop:text="Yes. Every city, song and practice tool is free, with no ads."></anvil-component></p></details>
+            <details><summary>Is my voice recorded?</summary><p>Not while you play. PowerPipes measures the pitch of your voice inside your browser and lets the sound go at once. A recording only exists when you press a button for it. "Then and now" keeps it in your own browser. Two things can leave your device, and only when you press send: your part of a duet, deleted after 14 days, and a clip for your teacher, deleted after 60 days.</p></details>
+            <details><summary>I can't sing at all. Is this for me?</summary><p>Most of all. Singing in tune is a skill you practise by listening and matching, and that's what each stop does. The first city starts with a single note. An app can't promise you a voice or replace a teacher, but it can show you what you just sang.</p></details>
+            <details><summary>Do I need headphones?</summary><p>They help. With headphones the microphone hears only you, not the organ. For duets and harmony stops you really want them.</p></details>
+            <details><summary>Can children use it?</summary><p>Yes, as guests on a parent's device: the trip is kept in that browser and nothing personal is asked. Homework from a teacher asks for a first name or nickname only, and we suggest joining together. Accounts are for people 16 and older.</p></details>
+            <details><summary>Does it work on my phone?</summary><p>In any modern browser that allows the microphone (Chrome, Safari, Edge, Firefox). A quiet room works best.</p></details>
           </div>
         </div>
       </section>
 
-      <section class="lp-section">
+      <section class="nd-flow">
         <div class="ui-wrap">
           <div class="lp-band">
             <div><h2>The road starts in New York</h2><p>Your first stop takes two minutes. Pip is waiting.</p></div>

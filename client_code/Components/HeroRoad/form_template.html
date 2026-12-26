@@ -1,0 +1,22 @@
+---
+custom_component: true
+events:
+- description: A pipe sounded (0 = do ... 7 = high do)
+  name: note
+  parameters:
+  - name: index
+help_text: The landing's playable road in 3D (pp-nd.js PPN.hero). Drag, tap, arrow keys, the row of names or a microphone fly Pip.
+toolbox_item:
+  group: PowerPipes
+  title: Playable road
+---
+<div class="ppn-hero-play">
+  <div class="ppn-hero-scene" anvil:dom-node="scene"><div class="nd-still" aria-hidden="true"><svg viewBox="0 0 560 330" preserveAspectRatio="xMidYMax meet"><path d="M0 200q90-60 190-20t180-20 190 10v160H0z" fill="#8fce7c"/><path d="M0 268h560v62H0z" fill="#76bd70"/><path d="M0 296h560v26H0z" fill="#3a4a7c"/><path d="M0 309h560" stroke="#ffd76a" stroke-width="3" stroke-dasharray="26 22"/><rect x="53" y="226" width="36" height="50" rx="6" fill="#d7263d"/><rect x="53" y="246" width="36" height="5" fill="#ffc531"/><rect x="111" y="213" width="36" height="63" rx="6" fill="#fff8ec"/><rect x="111" y="246" width="36" height="5" fill="#ffc531"/><rect x="169" y="200" width="36" height="76" rx="6" fill="#2f5fe0"/><rect x="169" y="246" width="36" height="5" fill="#ffc531"/><rect x="227" y="187" width="36" height="89" rx="6" fill="#d7263d"/><rect x="227" y="246" width="36" height="5" fill="#ffc531"/><rect x="285" y="174" width="36" height="102" rx="6" fill="#fff8ec"/><rect x="285" y="246" width="36" height="5" fill="#ffc531"/><rect x="343" y="161" width="36" height="115" rx="6" fill="#2f5fe0"/><rect x="343" y="246" width="36" height="5" fill="#ffc531"/><rect x="401" y="148" width="36" height="128" rx="6" fill="#d7263d"/><rect x="401" y="246" width="36" height="5" fill="#ffc531"/><rect x="459" y="135" width="36" height="141" rx="6" fill="#fff8ec"/><rect x="459" y="246" width="36" height="5" fill="#ffc531"/><g class="ppn-still-pip" transform="translate(187 169) scale(.62)"><g transform="translate(-60 -66)"><path d="M24 66c-10-2-16 4-18 10 8 0 14-2 19-5z" fill="#d7263d"/><ellipse cx="60" cy="66" rx="36" ry="33" fill="#2f5fe0"/><ellipse cx="66" cy="78" rx="22" ry="18" fill="#fff"/><path d="M36 64c-8 6-10 16-6 24 8-2 15-9 16-18z" fill="#d7263d"/><ellipse cx="73" cy="51" rx="9" ry="10.5" fill="#fff"/><ellipse cx="76" cy="52" rx="5.6" ry="6.8" fill="#14204a"/><path d="M92 55l18 4-18 5z" fill="#ff9f1a"/></g></g></svg></div></div>
+  <div class="ppn-hero-ctl">
+    <div class="ppn-notes" role="group" aria-label="Play the pipes. Arrow keys move Pip." anvil:dom-node="notes"><button type="button" data-n="0" aria-label="Play do" anvil:on-dom:click="self.tap">do</button><button type="button" data-n="1" aria-label="Play re" anvil:on-dom:click="self.tap">re</button><button type="button" data-n="2" aria-label="Play mi" anvil:on-dom:click="self.tap">mi</button><button type="button" data-n="3" aria-label="Play fa" anvil:on-dom:click="self.tap">fa</button><button type="button" data-n="4" aria-label="Play so" anvil:on-dom:click="self.tap">so</button><button type="button" data-n="5" aria-label="Play la" anvil:on-dom:click="self.tap">la</button><button type="button" data-n="6" aria-label="Play ti" anvil:on-dom:click="self.tap">ti</button><button type="button" data-n="7" aria-label="Play high do" anvil:on-dom:click="self.tap">do'</button></div>
+    <div class="ppn-hero-mic">
+      <anvil-component type="Button" name="live_button" prop:role='["btn", "ic-mic"]' prop:text="Sing to Pip yourself"></anvil-component>
+      <p anvil:dom-node="say" class="ppn-say">Tap a pipe, or drag across them. Pip flies as high as the note.</p>
+    </div>
+  </div>
+</div>

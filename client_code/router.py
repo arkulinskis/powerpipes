@@ -20,6 +20,11 @@ PAGES = {
     "songs": (None, "Songbook"),
     "practice": (None, "Practice room"),
     "voice": (None, "Your voice"),
+    "then": (None, "Then and now"),
+    "duet": (None, "Duet by link"),
+    "homework": (None, "Singing homework"),
+    "teach": ("user", "Teacher studio"),
+    "melody": ("user", "Your own song"),
     "profile": ("user", "Your account"),
     "admin": ("admin", "Admin"),
 }
@@ -29,7 +34,7 @@ APP_NAME = "PowerPipes"
 _r: dict = {"after": "", "listening": False, "page": None}
 
 
-def _form(name):
+def _form(name, args=()):
     """The page's Form class (imported when first needed, so start-up stays quick)."""
     if name == "landing":
         from .Pages.Landing import Landing
@@ -52,6 +57,24 @@ def _form(name):
     if name == "voice":
         from .Pages.Voice import Voice
         return Voice
+    if name == "then":
+        from .Pages.Then import Then
+        return Then
+    if name == "duet":
+        from .Pages.Duet import Duet
+        return Duet
+    if name == "homework":
+        from .Pages.Homework import Homework
+        return Homework
+    if name == "teach" and args:
+        from .Pages.TeachOne import TeachOne
+        return TeachOne
+    if name == "teach":
+        from .Pages.Teach import Teach
+        return Teach
+    if name == "melody":
+        from .Pages.Melody import Melody
+        return Melody
     if name == "profile":
         from .Pages.Profile import Profile
         return Profile
@@ -94,7 +117,7 @@ def show():
     old = _r.get("page")
     if old is not None and hasattr(old, "leave"):
         old.leave()
-    page = _form(name)(args=args)
+    page = _form(name, args)(args=args)
     _r["page"] = page
     anvil.open_form(page)
     shell = getattr(page, "layout", None)
@@ -111,6 +134,11 @@ def go(name, *args):
         show()
     else:
         window.location.hash = target
+
+
+def full(name, *args):
+    """The whole address of a page, for a link somebody sends."""
+    return window.location.href.split("#")[0].split("?")[0] + href(name, *args)
 
 
 def replace(name, *args):

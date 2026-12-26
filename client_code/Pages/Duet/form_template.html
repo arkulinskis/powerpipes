@@ -1,0 +1,71 @@
+<anvil-form layout="PowerPipes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ppn-duet">
+      <div class="ui-page-head"><div>
+        <h1><anvil-component type="Label" name="title_label" prop:text="Duet by link"></anvil-component></h1>
+        <anvil-component type="Label" name="lead_label" prop:role='["muted"]'></anvil-component>
+      </div></div>
+
+      <div class="ppn-duet-make" anvil:name="make_box">
+        <div class="ppn-form">
+          <label class="ui-field"><span>Song</span><anvil-component type="DropDown" name="song_dd"></anvil-component></label>
+          <label class="ui-field"><span>You sing</span><anvil-component type="DropDown" name="part_dd"></anvil-component></label>
+          <label class="ui-field"><span>Your first name or nickname, for your friend</span><anvil-component type="TextBox" name="name_box"></anvil-component></label>
+          <anvil-component type="Button" name="record_button" prop:role='["btn", "btn-primary", "btn-lg", "ic-mic"]' prop:text="Record my part"></anvil-component>
+          <p class="fine-print">Wear headphones, or your friend hears the organ through your microphone. Nothing is uploaded until you've listened and pressed "Make the link".</p>
+        </div>
+        <ol class="ppn-steps">
+          <li><b>You sing one part</b><span>Listen back and line it up with the organ.</span></li>
+          <li><b>You send the link</b><span>Only people with the link can hear it.</span></li>
+          <li><b>Your friend sings the other</b><span>They hear you while they sing. No account needed.</span></li>
+          <li><b>You both have a duet</b><span>Play it, or save it as a file. After 14 days it deletes itself.</span></li>
+        </ol>
+      </div>
+
+      <div class="ppn-duet-join" anvil:name="join_box">
+        <label class="ui-field"><span>Your first name or nickname</span><anvil-component type="TextBox" name="join_name"></anvil-component></label>
+        <div class="ui-row">
+          <anvil-component type="Button" name="hear_first" prop:role='["btn", "ic-play"]' prop:text="Hear their part"></anvil-component>
+          <anvil-component type="Button" name="join_button" prop:role='["btn", "btn-primary", "btn-lg", "ic-mic"]' prop:text="Sing the other part"></anvil-component>
+        </div>
+        <p class="fine-print">Put headphones on first: you'll sing along with their recording. You listen to yours before anything is sent.</p>
+      </div>
+
+      <div class="ppn-mixer" anvil:name="mix_box">
+        <h2><anvil-component type="Label" name="mix_title"></anvil-component></h2>
+        <anvil-component type="Label" name="mix_text" prop:role='["pp-tip"]'></anvil-component>
+        <div class="ppn-sliders">
+          <label class="ui-field" anvil:name="slide1"><span><anvil-component type="Label" name="name1"></anvil-component></span><input type="range" min="-150" max="450" step="5" anvil:dom-node="late1"><anvil-component type="Label" name="late1_label" prop:role='["fine-print"]'></anvil-component></label>
+          <label class="ui-field" anvil:name="slide2"><span><anvil-component type="Label" name="name2"></anvil-component></span><input type="range" min="-150" max="450" step="5" anvil:dom-node="late2"><anvil-component type="Label" name="late2_label" prop:role='["fine-print"]'></anvil-component></label>
+        </div>
+        <div class="ui-row">
+          <anvil-component type="Button" name="play_button" prop:role='["btn", "btn-primary", "ic-play"]' prop:text="Play"></anvil-component>
+          <anvil-component type="CheckBox" name="organ_box" prop:text="With the organ"></anvil-component>
+          <anvil-component type="Button" name="save_button" prop:role='["btn"]' prop:text="Save as a file"></anvil-component>
+        </div>
+        <div class="ppn-send" anvil:name="send_box">
+          <anvil-component type="Label" name="send_text" prop:role='["pp-tip"]'></anvil-component>
+          <div class="ui-row">
+            <anvil-component type="Button" name="send_button" prop:role='["btn", "btn-primary", "btn-lg"]' prop:text="Make the link"></anvil-component>
+            <anvil-component type="Button" name="redo_button" prop:role='["btn"]' prop:text="Sing it again"></anvil-component>
+          </div>
+        </div>
+      </div>
+
+      <div class="ppn-share" anvil:name="share_box">
+        <h2>Send this to your friend</h2>
+        <div class="ppn-link"><anvil-component type="TextBox" name="link_box"></anvil-component><anvil-component type="Button" name="copy_button" prop:role='["btn", "btn-primary"]' prop:text="Copy"></anvil-component></div>
+        <anvil-component type="Label" name="ends_label" prop:role='["fine-print"]'></anvil-component>
+      </div>
+      <div class="ui-row" anvil:name="manage_row">
+        <anvil-component type="Button" name="take_back_button" prop:role='["btn", "btn-sm"]' prop:text="Delete the second part"></anvil-component>
+        <anvil-component type="Button" name="delete_button" prop:role='["btn", "btn-sm"]' prop:text="Delete this duet"></anvil-component>
+      </div>
+
+      <section class="ppn-mine" anvil:name="mine_box">
+        <h2>Your duets</h2>
+        <anvil-component type="RepeatingPanel" name="mine_panel" prop:role='["ppn-lines"]' prop:item_template="PowerPipes.Items.DuetRow"></anvil-component>
+      </section>
+    </div>
+  </anvil-block>
+</anvil-form>

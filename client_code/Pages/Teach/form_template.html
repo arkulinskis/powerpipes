@@ -1,0 +1,49 @@
+<anvil-form layout="PowerPipes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ppn-teach">
+      <div class="ui-page-head"><div>
+        <h1>Teacher studio</h1>
+        <p class="muted">Set something to sing at home, share a code, and see which notes need work before the next lesson.</p>
+      </div><anvil-component type="Button" name="new_button" prop:role='["btn", "btn-primary", "ic-plus"]' prop:text="New homework"></anvil-component></div>
+
+      <section class="ppn-new" anvil:name="new_box">
+        <h2>New homework</h2>
+        <div class="ppn-new-grid">
+          <label class="ui-field wide"><span>What to sing</span><anvil-component type="DropDown" name="what_dd"></anvil-component></label>
+          <label class="ui-field" anvil:name="low_field"><span>Lowest note</span><anvil-component type="DropDown" name="low_dd"></anvil-component></label>
+          <label class="ui-field" anvil:name="high_field"><span>Highest note</span><anvil-component type="DropDown" name="high_dd"></anvil-component></label>
+          <label class="ui-field"><span>Tempo</span><anvil-component type="DropDown" name="tempo_dd"></anvil-component></label>
+          <label class="ui-field"><span>How many times</span><anvil-component type="DropDown" name="tries_dd"></anvil-component></label>
+          <label class="ui-field"><span>Until (optional)</span><input type="date" anvil:dom-node="due"></label>
+          <label class="ui-field"><span>Title (optional)</span><anvil-component type="TextBox" name="title_box" prop:placeholder="Week 3 scales"></anvil-component></label>
+          <label class="ui-field"><span>Your name, as students know you</span><anvil-component type="TextBox" name="sign_box" prop:placeholder="Ms. Rivera"></anvil-component></label>
+          <label class="ui-field wide"><span>A note to your students (optional)</span><anvil-component type="TextArea" name="note_box"></anvil-component></label>
+        </div>
+        <anvil-component type="CheckBox" name="exact_box" prop:text="Only this octave counts (off: a low voice may sing it an octave down)"></anvil-component>
+        <anvil-component type="Label" name="song_hint" prop:role='["fine-print"]' prop:text="Songs move into each student's own range."></anvil-component>
+        <div class="ui-row">
+          <anvil-component type="Button" name="save_button" prop:role='["btn", "btn-primary", "btn-lg"]' prop:text="Make the homework"></anvil-component>
+          <anvil-component type="Button" name="cancel_button" prop:role='["btn", "btn-ghost"]' prop:text="Cancel"></anvil-component>
+        </div>
+        <p class="fine-print">Students join with a first name or nickname. You never get their voice unless a student sends you a clip. Please ask parents before you set homework here for children.</p>
+      </section>
+
+      <section class="ppn-part">
+        <h2>Homework</h2>
+        <anvil-component type="RepeatingPanel" name="hw_panel" prop:role='["ppn-lines"]' prop:item_template="PowerPipes.Items.HomeworkRow"></anvil-component>
+        <div class="ppn-empty" anvil:name="no_hw"><p>Nothing set yet. Your first one takes a minute: pick a scale, two notes and a number of tries.</p></div>
+      </section>
+
+      <section class="ppn-part">
+        <div class="ppn-part-head"><h2>Your own songs</h2><anvil-component type="Button" name="song_button" prop:role='["btn", "ic-music"]' prop:text="Add a song"></anvil-component></div>
+        <p class="muted">From a MIDI or MusicXML file, or written note by note. Only you and the students of your homework can sing them.</p>
+        <anvil-component type="RepeatingPanel" name="mel_panel" prop:role='["ppn-lines"]' prop:item_template="PowerPipes.Items.MelodyRow"></anvil-component>
+      </section>
+
+      <section class="ppn-room">
+        <div><anvil-component type="Label" name="room_label" prop:role='["strong"]'></anvil-component><anvil-component type="Label" name="room_more" prop:role='["muted"]'></anvil-component></div>
+        <anvil-component type="Button" name="offer_button" prop:role='["btn"]' prop:text="See the full studio"></anvil-component>
+      </section>
+    </div>
+  </anvil-block>
+</anvil-form>

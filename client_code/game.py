@@ -9,7 +9,7 @@ auth.py calls bring_guest_over() and the local trip moves into the account.
     status(key)               "done" | "open" | "locked" for a stop
     next_stop()               the first open stop without a star (or the last stop)
     level(key)                a playable level with "do" set for this singer's range
-                              (also "harm:<song>", "slide:<semitones>:<step|glide>", "mel:<id>", "try:<homework id>", "hw:<code>")
+                              (also "duo:<song>:<tune|second>", "harm:<song>", "slide:<semitones>:<step|glide>", "mel:<id>", "try:<homework id>", "hw:<code>")
     finish(key, result)       store a finished level -> the Results dict
     save_singer(changes)      range / voice preset / outfit / settings
     voice()                   everything the Voice page shows
@@ -174,6 +174,8 @@ def level(key):
         lv = slide_level(key)
     elif key.startswith("mel:") or key.startswith("try:"):  # a teacher trying out their own song or homework
         lv = anvil.server.call("studio_level", key)
+    elif key.startswith("duo:"):
+        lv = duo_level(key)
     elif key.startswith("hw:"):
         from . import homework
         lv = homework.level(key[3:])
@@ -196,7 +198,56 @@ INTERVALS = [(2, "One step", "do, re"), (4, "A third", "do, mi"), (7, "A fifth",
 
 def is_practice(key):
     """Levels that never touch stars, streaks or the trip."""
-    return key.split(":")[0] in ("slide", "mel", "try", "hw")
+    return key.split(":")[0] in ("slide", "mel", "try", "hw", "duo")
+
+
+def set_job(key, **more):
+    """What the play page should do besides playing "key" (record it, sing over a friend's part). Lost on a reload, on purpose:
+    then nothing is recorded."""
+    more["key"] = key
+    _G["job"] = more
+    return more
+
+
+def job(key):
+    j = _G.get("job") or {}
+    return j if j.get("key") == key else {}
+
+
+def any_job():
+    return _G.get("job") or {}
+
+
+def duo_level(key):
+    """One part of a duet: "duo:<song>:tune" or "duo:<song>:second". Both parts share one key, so they fit together."""
+    parts = key.split(":")
+    if len(parts) != 3 or not song(parts[1]):
+        return None
+    second = parts[2] == "second"
+    both = anvil.server.call("get_level", "harm:" + parts[1]) if song(parts[1]).get("harmony") else None
+    lv = both if second else anvil.server.call("get_level", "song:" + parts[1])
+    if lv is None:
+        return None
+    lv = dict(lv)
+    lv.update(key=key, steps=lv["steps"][-1:], title=song(parts[1])["title"] + (", second voice" if second else ", the tune"))
+    if both:   # room for the lower and the upper voice
+        rels = [n[0] for n in both["steps"][-1]["notes"] + both["steps"][-1]["tune"] if n[0] is not None]
+        lv["rmin"], lv["rmax"] = min(rels), max(rels)
+    j = job(key)
+    if j.get("do"):
+        lv["do"] = j["do"]
+    return lv
+
+
+def duo_tune(lv, lead):
+    """The organ's tune on the recording's clock: [{"m", "t0", "t1"}], and the length in seconds."""
+    st, out = lv["steps"][-1], []
+    spb, t = 60.0 / st["bpm"], float(lead)
+    for n in st.get("tune") or st["notes"]:
+        if n[0] is not None:
+            out.append({"m": lv["do"] + n[0], "t0": t, "t1": t + n[1] * spb})
+        t += n[1] * spb
+    return out, t + 0.7
 
 
 def slide_level(key):
@@ -237,8 +288,24 @@ def rest_stop(seconds):
     return True
 
 
+def remember_line(lv, result):
+    """The last sung lines, for Practice, "See the slide"."""
+    if result.get("lines"):
+        _G["line"] = {"title": lv.get("title") or "", "do": lv.get("do") or 60, "lines": result["lines"]}
+
+
+def last_line():
+    return _G.get("line")
+
+
+def warmed_today():
+    return pp.store_get("warm_day") == pp.today()
+
+
 def finish(key, result):
     """result = the stage's {score, seconds, breath, steps}. Returns the Results dict (same shape for guests)."""
+    if key == "warmup":
+        pp.store_set("warm_day", pp.today())
     if state.me():
         r = state.call("finish_level", key, result.get("score", 0), result.get("seconds", 0), result.get("breath", 0),
                        pp.today(), result.get("steps") or [])

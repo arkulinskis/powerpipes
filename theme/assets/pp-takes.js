@@ -30,10 +30,19 @@
     return b;
   };
   W.blob = function (cut) { return new root.Blob([W.bytes(cut.data, cut.sr)], { type: 'audio/wav' }); };
+  // several takes behind each other, 0.35 s of silence between them, max seconds in all
+  W.join = function (takes, max) {
+    var cuts = [], n = 0, sr = 16000, at = 0;
+    takes.forEach(function (t) { var c = W.cut(t, 0, max); sr = c.sr; if ((n + c.data.length) / sr <= max || !cuts.length) { cuts.push(c.data); n += c.data.length + Math.round(sr * 0.35); } });
+    var out = new Float32Array(Math.min(n, Math.round(max * sr))); cuts.forEach(function (d) { out.set(d.subarray(0, out.length - at), at); at += d.length + Math.round(sr * 0.35); });
+    return { data: out, sr: sr };
+  };
   W.save = function (blob, name) {
     var u = root.URL.createObjectURL(blob), a = document.createElement('a');
     a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { root.URL.revokeObjectURL(u); }, 4000);
   };
+  W.player = function (blob) { return new root.Audio(root.URL.createObjectURL(blob)); };
+  W.load = function (url) { return root.fetch(url).then(function (r) { return r.blob(); }); };
   W.buffer = function (blob) {
     var c = PP.audio.ensure();
     return blob.arrayBuffer().then(function (b) { return new Promise(function (ok, no) { c.decodeAudioData(b, ok, no); }); });

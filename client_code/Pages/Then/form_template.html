@@ -1,0 +1,23 @@
+<anvil-form layout="PowerPipes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ppn-then">
+      <div class="ui-page-head"><div>
+        <h1>Then and now</h1>
+        <p class="muted">Record a song today. Record it again in a month, and hear both one after the other.</p>
+      </div></div>
+      <div class="ppn-then-new">
+        <label class="ui-field"><span>Song</span><anvil-component type="DropDown" name="song_dd"></anvil-component></label>
+        <anvil-component type="Button" name="record_button" prop:role='["btn", "btn-primary", "btn-lg", "ic-mic"]' prop:text="Record this song"></anvil-component>
+        <p class="fine-print">Recording starts with the song and a red badge shows it. The recording stays in this browser: nobody else can hear it, not even us. If you clear this browser's data, the recordings are gone, so save the ones you love as a file.</p>
+      </div>
+      <anvil-component type="Label" name="problem_label" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
+      <anvil-component type="RepeatingPanel" name="songs_panel" prop:role='["ppn-then-list"]' prop:item_template="PowerPipes.Items.ThenSong"></anvil-component>
+      <div class="ui-empty" anvil:name="empty_box">
+        <i class="ic ic-mic"></i>
+        <h2>No recordings yet</h2>
+        <p>Your first one becomes "then". Pick a song you'd like to get better at.</p>
+      </div>
+      <anvil-component type="Button" name="clear_button" prop:role='["btn", "btn-ghost", "btn-sm"]' prop:text="Delete every recording"></anvil-component>
+    </div>
+  </anvil-block>
+</anvil-form>

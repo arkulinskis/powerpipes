@@ -1,0 +1,11 @@
+<div class="ppn-then-song">
+  <div class="ppn-then-head">
+    <h2><anvil-component type="Label" name="title_label"></anvil-component></h2>
+    <div class="ui-row">
+      <anvil-component type="Button" name="both_button" prop:role='["btn", "btn-primary", "btn-sm", "ic-play"]' prop:text="Play then and now"></anvil-component>
+      <anvil-component type="Button" name="again_button" prop:role='["btn", "btn-sm", "ic-mic"]' prop:text="Record it again"></anvil-component>
+    </div>
+  </div>
+  <anvil-component type="Label" name="say_label" prop:role='["pp-tip"]'></anvil-component>
+  <anvil-component type="RepeatingPanel" name="takes_panel" prop:role='["ppn-takes"]' prop:item_template="PowerPipes.Items.TakeRow"></anvil-component>
+</div>

@@ -1,7 +1,8 @@
 from anvil import *
+import anvil.js
 
 from ._anvil_designer import SongsTemplate
-from ... import game
+from ... import game, pp
 
 
 class Songs(SongsTemplate):
@@ -11,6 +12,19 @@ class Songs(SongsTemplate):
         super().__init__(**properties)
         self._filter = "All"
         self._show()
+        prog = game.progress()
+        rows = []
+        for h in game.content()["harmony"]:
+            reg, p, own = game.region(h["city"]) or {}, prog.get("harm:" + h["key"]) or {}, prog.get("song:" + h["key"]) or {}
+            rows.append({"key": h["key"], "title": h["title"], "city": reg.get("city", ""), "region": h["city"],
+                         "stars": p.get("stars") or 0, "played": bool(p), "knows": bool(own.get("stars"))})
+        self.harmony_panel.items = rows
+        self._to = anvil.js.report_exceptions(self._to_harmony)
+        anvil.js.get_dom_node(self.to_harmony).addEventListener("click", self._to)
+
+    def _to_harmony(self, event):
+        event.preventDefault()
+        self.dom_nodes["harmony"].scrollIntoView(pp.js({"behavior": "smooth", "block": "start"}))
 
     def _show(self):
         prog = game.progress()

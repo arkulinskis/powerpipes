@@ -1,0 +1,13 @@
+---
+custom_component: true
+help_text: One student's attempts and problem notes (homework). show(row) with the row from homework_mine or studio_homework.
+toolbox_item:
+  group: PowerPipes
+  title: Attempts
+---
+<div class="ppn-att">
+  <anvil-component type="Label" name="sum_label" prop:role='["strong"]'></anvil-component>
+  <div class="ppn-att-keys"><anvil-component type="PowerPipes.Components.Art" name="keys_art"></anvil-component></div>
+  <anvil-component type="Label" name="notes_label" prop:role='["ppn-att-notes"]'></anvil-component>
+  <anvil-component type="Label" name="tries_label" prop:role='["fine-print"]'></anvil-component>
+</div>

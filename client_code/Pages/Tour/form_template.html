@@ -1,47 +1,62 @@
 <anvil-form layout="PowerPipes.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="pp-tour">
-      <div class="pp-tour-map">
-        <anvil-component type="PowerPipes.Components.TourMap" name="map"></anvil-component>
+    <div class="ppn-tour">
+      <div class="ppn-road">
+        <anvil-component type="PowerPipes.Components.Drive" name="drive"></anvil-component>
+        <div class="ppn-road-in">
+          <h1 class="pp-tour-h">Your road trip</h1>
+          <anvil-component type="Label" name="where_label" prop:role='["pp-where"]'></anvil-component>
+        </div>
       </div>
-      <aside class="pp-tour-side">
-        <div class="ui-card pp-next">
-          <div class="pp-next-top">
-            <span class="pp-next-pip"><anvil-component type="PowerPipes.Components.Art" name="pip_art"></anvil-component></span>
-            <div class="pp-next-head">
-              <h1 class="pp-tour-h">Your road trip</h1>
-              <anvil-component type="Label" name="where_label" prop:role='["pp-where"]'></anvil-component>
-            </div>
+      <nav class="ppn-cities" aria-label="Cities">
+        <anvil-component type="RepeatingPanel" name="cities_panel" prop:role='["contents"]' prop:item_template="PowerPipes.Items.CityButton"></anvil-component>
+      </nav>
+      <div class="ppn-tour-main">
+        <div class="ppn-city">
+          <div class="ppn-city-head">
+            <h2><anvil-component type="Label" name="city_title"></anvil-component></h2>
+            <anvil-component type="Label" name="city_skill" prop:role='["muted"]'></anvil-component>
+            <anvil-component type="Button" name="all_button" prop:role='["btn", "btn-sm", "btn-ghost"]' prop:text="Show all 40 stops"></anvil-component>
           </div>
-          <anvil-component type="Label" name="next_title" prop:role='["pp-next-title"]'></anvil-component>
-          <anvil-component type="Label" name="next_tip" prop:role='["pp-tip"]'></anvil-component>
-          <anvil-component type="Button" name="continue_button" prop:text="Sing the next stop" prop:role='["btn", "btn-primary", "btn-lg", "ic-mic"]'></anvil-component>
+          <div class="pp-tour-map"><anvil-component type="PowerPipes.Components.TourMap" name="map"></anvil-component></div>
+          <div class="ppn-city-harm" anvil:name="harm_box">
+            <span><anvil-component type="Label" name="harm_label" prop:role='["strong"]'></anvil-component><anvil-component type="Label" name="harm_info" prop:role='["fine-print"]'></anvil-component></span>
+            <anvil-component type="Button" name="harm_button" prop:role='["btn", "btn-sm", "ic-mic"]' prop:text="Sing the second voice"></anvil-component>
+          </div>
         </div>
-
-        <div class="pp-mini-stats">
-          <div class="ui-card tight ui-stat"><anvil-component type="Label" name="stars_label" prop:role='["stat-num"]'></anvil-component><span>stars of 120</span></div>
-          <div class="ui-card tight ui-stat"><anvil-component type="Label" name="streak_label" prop:role='["stat-num"]'></anvil-component><span>days in a row</span></div>
-        </div>
-        <anvil-component type="Label" name="outfit_label" prop:role='["fine-print", "pp-outfit-line"]'></anvil-component>
-
-        <div class="ui-card pp-warm">
-          <h2>Daily warm-up</h2>
-          <p class="muted">Three minutes of humming, sirens and lip trills, different every day. It counts for your streak.</p>
-          <anvil-component type="Button" name="warm_button" prop:text="Warm up" prop:role='["btn", "ic-wind"]'></anvil-component>
-        </div>
-
-        <div class="ui-note pp-guest-note" anvil:name="guest_note">
-          Your trip is kept in this browser. <a href="#auth/signup">Create a free account</a> to keep it on every
-          device and join the leaderboard.
-        </div>
-
-        <div class="ui-card pp-board">
-          <h2>On the road today</h2>
-          <anvil-component type="RepeatingPanel" name="board_panel" prop:item_template="PowerPipes.Items.LeaderRow" prop:role='["pp-board-list"]'></anvil-component>
-          <anvil-component type="Label" name="board_empty" prop:role='["fine-print"]' prop:text="Nobody on the leaderboard yet. Switch it on for yourself on the Voice page."></anvil-component>
-          <anvil-component type="Label" name="board_note" prop:role='["fine-print"]'></anvil-component>
-        </div>
-      </aside>
+        <aside class="ppn-side">
+          <div class="ppn-next">
+            <span class="pp-next-pip"><anvil-component type="PowerPipes.Components.Art" name="pip_art"></anvil-component></span>
+            <div>
+              <anvil-component type="Label" name="next_title" prop:role='["pp-next-title"]'></anvil-component>
+              <anvil-component type="Label" name="next_tip" prop:role='["pp-tip"]'></anvil-component>
+            </div>
+            <div class="ppn-next-go">
+              <anvil-component type="Button" name="continue_button" prop:role='["btn", "btn-primary", "btn-lg", "ic-mic"]' prop:text="Sing the next stop"></anvil-component>
+              <anvil-component type="Button" name="warm_button" prop:role='["btn", "ic-wind"]' prop:text="Warm up first (5 min)"></anvil-component>
+            </div>
+            <anvil-component type="Label" name="warm_label" prop:role='["fine-print"]'></anvil-component>
+          </div>
+          <dl class="ppn-nums">
+            <div><dd><anvil-component type="Label" name="stars_label" prop:role='["stat-num"]'></anvil-component></dd><dt>stars of 120</dt></div>
+            <div><dd><anvil-component type="Label" name="streak_label" prop:role='["stat-num"]'></anvil-component></dd><dt>days in a row</dt></div>
+          </dl>
+          <anvil-component type="Label" name="outfit_label" prop:role='["fine-print", "pp-outfit-line"]'></anvil-component>
+          <div class="ui-note pp-guest-note" anvil:name="guest_note">
+            Your trip is kept in this browser. <a href="#auth/signup">Create a free account</a> to keep it on every
+            device and join the leaderboard.
+          </div>
+          <div class="ppn-hwline">
+            <a href="#homework"><i class="ic ic-book"></i>I have homework from a teacher</a>
+          </div>
+          <div class="ppn-board">
+            <h2>On the road</h2>
+            <anvil-component type="RepeatingPanel" name="board_panel" prop:role='["pp-board-list"]' prop:item_template="PowerPipes.Items.LeaderRow"></anvil-component>
+            <anvil-component type="Label" name="board_empty" prop:role='["fine-print"]' prop:text="Nobody on the leaderboard yet. Switch it on for yourself on the Voice page."></anvil-component>
+            <anvil-component type="Label" name="board_note" prop:role='["fine-print"]'></anvil-component>
+          </div>
+        </aside>
+      </div>
     </div>
   </anvil-block>
 </anvil-form>

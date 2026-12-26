@@ -306,7 +306,7 @@ def get_board():
         u = s["user"]
         if u is None or not ((s["settings"] or {}).get("board") or s["is_demo"]):
             continue
-        row: dict = {"name": _short_name(u), "stars": stars.get(u.get_id(), 0), "outfit": s["outfit"] or "scarf",
+        row: dict = {"name": _short_name(u), "demo": bool(s["is_demo"]), "stars": stars.get(u.get_id(), 0), "outfit": s["outfit"] or "scarf",
                      "streak": R.streak_now(s["last_day"], s["streak"] or 0, today, (s["settings"] or {}).get("cover")), "me": u == C.me()}
         rows.append(row)
     rows.sort(key=lambda r: (-r["stars"], -r["streak"], r["name"]))

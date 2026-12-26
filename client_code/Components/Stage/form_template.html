@@ -8,6 +8,17 @@ events:
   - name: count
   - name: kind
   - name: title
+  - name: text
+  - name: left
+- description: A good moment for a break (reason top, jumps or time); go_on() continues
+  name: rest
+  parameters:
+  - name: reason
+  - name: minutes
+- description: The microphone hears the organ from the speakers, so the guide was switched off
+  name: leak
+- description: The recording that was asked for could not start
+  name: no_recording
 - description: The stage moved to intro, listen, sing, result or done
   name: phase
   parameters:
@@ -29,7 +40,7 @@ events:
   - name: message
 help_text: |-
   One level on the singing stage (pp-stage.js PP.Stage): pipes scroll in, Pip flies on the singer's voice.
-  start(level, settings, outfit); next() after a lesson; pause(), resume(), retry(), skip(), destroy().
+  start(level, settings, outfit, record, backing); next() after a lesson; pause(), resume(), retry(), skip(), destroy().
 toolbox_item:
   group: PowerPipes
   title: Singing stage

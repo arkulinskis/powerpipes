@@ -14,6 +14,6 @@ class LeaderRow(LeaderRowTemplate):
         self.pip_art.content = pp.art_pip(i.get("outfit") or "scarf", "")
         self.name_label.text = (i.get("name") or "A singer") + (" (you)" if i.get("me") else "")
         s = int(i.get("streak") or 0)
-        self.streak_label.text = ("%d-day streak" % s) if s else "No streak today"
+        self.streak_label.text = ("Example singer, " if i.get("demo") else "") + (("%d-day streak" % s) if s else "no streak today" if i.get("demo") else "No streak today")
         self.stars_label.text = state.plural(int(i.get("stars") or 0), "star")
         self.classes["me"] = bool(i.get("me"))

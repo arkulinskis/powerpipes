@@ -1,0 +1,26 @@
+---
+custom_component: true
+events:
+- description: What to do now
+  name: stage
+  parameters:
+  - name: name
+  - name: text
+- description: Lowest and highest note so far
+  name: range
+  parameters:
+  - name: low
+  - name: high
+- description: The check is over
+  name: done
+  parameters:
+  - name: low
+  - name: high
+  - name: seconds
+help_text: |-
+  The guided two-minute range check (pp-range.js). start(outfit, quiet) -> True or the reason; enough(); again(); stop().
+toolbox_item:
+  group: PowerPipes
+  title: Range check
+---
+<div class="ppn-range"><div class="ppn-range-in" anvil:dom-node="host"></div></div>

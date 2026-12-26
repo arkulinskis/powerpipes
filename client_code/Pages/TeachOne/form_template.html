@@ -1,0 +1,33 @@
+<anvil-form layout="PowerPipes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap ppn-one">
+      <p><a href="#teach">All homework</a></p>
+      <div class="ui-page-head"><div>
+        <h1><anvil-component type="Label" name="title_label"></anvil-component></h1>
+        <anvil-component type="Label" name="info_label" prop:role='["muted"]'></anvil-component>
+      </div></div>
+      <div class="ppn-share">
+        <div><span class="fine-print">Code</span><anvil-component type="Label" name="code_label" prop:role='["ppn-bigcode"]'></anvil-component></div>
+        <div class="ppn-link"><anvil-component type="TextBox" name="link_box"></anvil-component><anvil-component type="Button" name="copy_button" prop:role='["btn", "btn-primary"]' prop:text="Copy the link"></anvil-component></div>
+        <anvil-component type="Button" name="try_button" prop:role='["btn", "ic-mic"]' prop:text="Try it yourself"></anvil-component>
+      </div>
+
+      <section class="ppn-part" anvil:name="class_box">
+        <h2>Notes that need work</h2>
+        <p class="muted">Everybody's five latest attempts together. Gold landed, blue landed half the time, red needs a look.</p>
+        <div class="ppn-att-keys"><anvil-component type="PowerPipes.Components.Art" name="class_keys"></anvil-component></div>
+        <anvil-component type="Label" name="class_label" prop:role='["ppn-att-notes"]'></anvil-component>
+      </section>
+
+      <section class="ppn-part">
+        <h2><anvil-component type="Label" name="students_title"></anvil-component></h2>
+        <anvil-component type="RepeatingPanel" name="students_panel" prop:role='["ppn-lines"]' prop:item_template="PowerPipes.Items.StudentRow"></anvil-component>
+        <div class="ppn-empty" anvil:name="no_students"><p>Send the code or the link to your students. They open it, type a first name, and sing. No account.</p></div>
+      </section>
+      <div class="ui-row ppn-end">
+        <anvil-component type="Button" name="close_button" prop:role='["btn"]' prop:text="Close this homework"></anvil-component>
+        <anvil-component type="Button" name="delete_button" prop:role='["btn", "btn-ghost"]' prop:text="Delete it, with every attempt"></anvil-component>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

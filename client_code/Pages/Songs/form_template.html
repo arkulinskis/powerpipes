@@ -7,19 +7,29 @@
           <p class="muted">Thirteen American classics, every one moved into your range. Sing any of them, any time.</p>
         </div>
         <div class="ui-seg" role="group" aria-label="How hard">
-          <anvil-component type="Button" name="f_all" prop:text="All" prop:role='["seg", "on"]'></anvil-component>
-          <anvil-component type="Button" name="f_easy" prop:text="Easy" prop:role='["seg"]'></anvil-component>
-          <anvil-component type="Button" name="f_medium" prop:text="Medium" prop:role='["seg"]'></anvil-component>
-          <anvil-component type="Button" name="f_hard" prop:text="Hard" prop:role='["seg"]'></anvil-component>
+          <anvil-component type="Button" name="f_all" prop:role='["seg", "on"]' prop:text="All"></anvil-component>
+          <anvil-component type="Button" name="f_easy" prop:role='["seg"]' prop:text="Easy"></anvil-component>
+          <anvil-component type="Button" name="f_medium" prop:role='["seg"]' prop:text="Medium"></anvil-component>
+          <anvil-component type="Button" name="f_hard" prop:role='["seg"]' prop:text="Hard"></anvil-component>
         </div>
       </div>
-      <anvil-component type="RepeatingPanel" name="songs_panel" prop:item_template="PowerPipes.Items.SongRow" prop:role='["pp-song-list"]'></anvil-component>
+      <nav class="ppn-ways-row" aria-label="More ways to sing">
+        <a href="#duet"><i class="ic ic-users"></i><b>Duet by link</b><span>Record one part, a friend sings the other</span></a>
+        <a href="#then"><i class="ic ic-play"></i><b>Then and now</b><span>Your first recording beside today's</span></a>
+        <a href="#songs" anvil:name="to_harmony"><i class="ic ic-music"></i><b>Second voices</b><span>Sing harmony in eight cities</span></a>
+      </nav>
+      <anvil-component type="RepeatingPanel" name="songs_panel" prop:role='["pp-song-list"]' prop:item_template="PowerPipes.Items.SongRow"></anvil-component>
       <div class="ui-empty" anvil:name="no_songs">
         <i class="ic ic-music"></i>
         <h2>No songs at this level</h2>
         <p>Try another level above.</p>
       </div>
-      <p class="fine-print pp-songs-note">Every tune here is traditional or in the public domain. The words are the well-known first verse.</p>
+      <section class="ppn-harm" anvil:dom-node="harmony">
+        <h2>Harmony stops</h2>
+        <p class="muted">The organ holds the tune, you sing the second voice. Sing the song itself first, so the tune is in your ear. Wear headphones: then Pip hears only you.</p>
+        <anvil-component type="RepeatingPanel" name="harmony_panel" prop:role='["ppn-harm-list"]' prop:item_template="PowerPipes.Items.HarmonyRow"></anvil-component>
+      </section>
+      <p class="fine-print pp-songs-note">Every tune here is traditional or in the public domain. The words are the well-known first verse. The second voices are our own.</p>
     </div>
   </anvil-block>
 </anvil-form>

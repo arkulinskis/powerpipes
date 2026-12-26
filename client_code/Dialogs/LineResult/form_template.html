@@ -1,0 +1,14 @@
+<div class="ui pp-dlg ppn-line">
+  <h2 class="dlg-h"><anvil-component type="Label" name="head_label"></anvil-component></h2>
+  <anvil-component type="Label" name="text_label" prop:role='["pp-tip"]'></anvil-component>
+  <anvil-component type="PowerPipes.Components.SlideView" name="view"></anvil-component>
+  <div class="ppn-clip" anvil:name="clip_box">
+    <h3>Your recording</h3>
+    <anvil-component type="Label" name="clip_text" prop:role='["pp-tip"]'></anvil-component>
+    <div class="ui-row">
+      <anvil-component type="Button" name="listen_button" prop:role='["btn", "btn-sm", "ic-play"]' prop:text="Listen"></anvil-component>
+      <anvil-component type="Button" name="send_button" prop:role='["btn", "btn-sm", "btn-primary"]' prop:text="Send this clip"></anvil-component>
+    </div>
+  </div>
+  <anvil-component type="FlowPanel" name="ways_panel" prop:role='["ppn-ways"]'></anvil-component>
+</div>

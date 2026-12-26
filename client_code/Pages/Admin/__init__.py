@@ -76,6 +76,15 @@ class Admin(AdminTemplate):
         from ...Dialogs.PlanAdmin import PlanAdmin
         alert(PlanAdmin(), buttons=[], role="app-dialog", large=True)
 
+    @handle("duet_button", "click")
+    def duet_button_click(self, **event_args):
+        if not (self.duet_box.text or "").strip():
+            return
+        if confirm("Both recordings are deleted and the link stops working.", title="Delete this duet?", buttons=[("Cancel", False), ("Delete", True)], role="app-dialog"):
+            if state.call("duet_delete", self.duet_box.text):
+                self.duet_box.text = ""
+                state.toast("Deleted", "ok")
+
     @handle("f_new", "click")
     def f_new_click(self, **event_args):
         self._set_filter("new")

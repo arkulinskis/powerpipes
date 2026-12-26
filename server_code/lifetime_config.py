@@ -8,7 +8,13 @@
 Written by tools/lifetime_rollout.py from APP_MAKER/money/lifetime/plan.json; edit freely afterwards.
 """
 APP_NAME = "PowerPipes"
-FREE = ["Everything you use today"]
-PAID = ["Every paid feature, for good"]
+PRICE = 39
+FREE = ["The whole trip: 40 stops, 13 songs, 8 harmony stops, warm-ups, duets and recordings",
+        "Homework for up to 3 students, 2 open at a time",
+        "One song of your own"]
+PAID = ["Teacher studio: up to 40 students in every homework",
+        "60 open homeworks at a time",
+        "60 songs of your own, from MIDI, MusicXML or the note editor",
+        "Your students never pay"]
 CAPS = {}
 FREE_CAPS = {}
