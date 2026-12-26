@@ -18,6 +18,12 @@ description: Context, workflow and recipes for PowerPipes (folder powerpipes), t
 **What the user wants:** "kind of like Doremi Road, but you go through levels by singing", Disney-style, red and blue, USA style. Direction used: storybook Americana: red #c8102e, blue #2f5fe0, navy ink #14204a, gold star #ffc531 on a cool white #f4f7ff (dark: night navy #0d1430); Lilita One titles + Nunito text; chunky pill buttons with a pressed-down bottom edge; red-white-blue bunting stripes; the stage is always a night-navy theatre with bunting; city postcards. Claude assumes
 details and builds; Claude deploys. Mobile-first: every page must fit 390 px. Light and dark.
 
+**Since New Dawn (Dec 2026):** teacher homework (#teach, #homework/<code>, server Studio.py), duets by link (#duet, Duets.py),
+harmony stops (harm:<song>), See the slide (pp-line.js), then and now (#then, IndexedDB), range check, rest, quiet house mode,
+own songs (#melody, pp-import.js), 3D road (pp-nd.js, landing and trip only). `game.set_job(key, record=True, ...)` is the only
+way a stage records, always after a click. New CSS classes start with `ppn-`. When a phase starts in pp-stage.js `frame()`,
+return at once: the clock starts again and an old time breaks the singer's line. Tests: `node tools/testing/test_engine.mjs`.
+
 ## Workflow for any change
 
 1. `git pull --ff-only` (Anvil commits "Edited ..." when the user changes something in the IDE; read those commits).

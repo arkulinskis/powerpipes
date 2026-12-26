@@ -25,6 +25,8 @@ class TeachOne(TeachOneTemplate):
         r = state.call("studio_homework", self.hid)
         if not r:
             self.title_label.text = "This homework isn't here"
+            self.info_label.text = "It was deleted, or it belongs to another teacher."
+            self.all_box.visible = False
             return
         h = self._h = r["homework"]
         self.title_label.text = h["title"]
