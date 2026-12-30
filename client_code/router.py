@@ -25,6 +25,7 @@ PAGES = {
     "homework": (None, "Singing homework"),
     "teach": ("user", "Teacher studio"),
     "melody": ("user", "Your own song"),
+    "audio": (None, "Listen to the course"),
     "profile": ("user", "Your account"),
     "admin": ("admin", "Admin"),
 }
@@ -75,6 +76,9 @@ def _form(name, args=()):
     if name == "melody":
         from .Pages.Melody import Melody
         return Melody
+    if name == "audio":
+        from .Pages.Audio import Audio
+        return Audio
     if name == "profile":
         from .Pages.Profile import Profile
         return Profile

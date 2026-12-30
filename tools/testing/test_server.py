@@ -458,7 +458,7 @@ assert "email" in r["tables"]["users"] and "outfit" in r["tables"]["singers"] an
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
 PUBLIC = {"log_client_error", "get_me", "session_ping", "submit_feedback", "get_content", "get_level", "get_board", "legal_state", "legal_accept", "lifetime_status", "lifetime_confirm", "subscription_status", "subscription_confirm", "items_status", "items_checkout", "items_confirm",
           "homework_peek", "homework_join", "homework_mine", "homework_attempt", "homework_clip", "homework_clip_delete", "homework_leave",
-          "duet_open", "duet_audio", "duet_answer", "duet_take_back"}
+          "duet_open", "duet_audio", "duet_answer", "duet_take_back", "recordings_page", "recordings_all", "recording_link",}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

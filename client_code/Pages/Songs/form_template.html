@@ -18,6 +18,7 @@
         <a href="#then"><i class="ic ic-play"></i><b>Then and now</b><span>Your first recording beside today's</span></a>
         <a href="#songs" anvil:name="to_harmony"><i class="ic ic-music"></i><b>Second voices</b><span>Sing harmony in eight cities</span></a>
       </nav>
+      <anvil-component type="PowerPipes.Components.RecordingBar" name="recording_bar"></anvil-component>
       <anvil-component type="RepeatingPanel" name="songs_panel" prop:role='["pp-song-list"]' prop:item_template="PowerPipes.Items.SongRow"></anvil-component>
       <div class="ui-empty" anvil:name="no_songs">
         <i class="ic ic-music"></i>
