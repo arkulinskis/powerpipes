@@ -404,7 +404,7 @@ REGIONS: list = [
             SONG("grace")]),
         dict(key="hw4", title="Encore", tip="Two songs back to back.", steps=[SONG("ode"), SONG("london")]),
         dict(key="hw5", title="The Big Finale", tip="The opening of the national anthem.", boss=True, steps=[
-            L("The Big Finale", "The opening of the US national anthem has the biggest jump of the whole trip, from do "
+            L("The Big Finale", "The opening of the US national anthem has the widest range of the whole trip, from do "
               "up to high mi. Any octave counts. Breathe before \"by the dawn's\" and enjoy it.", "finale"),
             SONG("anthem")]),
     ]),

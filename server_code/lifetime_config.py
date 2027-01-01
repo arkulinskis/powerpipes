@@ -12,7 +12,7 @@ PRICE = 39
 FREE = ["The whole trip: 40 stops, 13 songs, 8 harmony stops, warm-ups, duets and recordings",
         "Homework for up to 3 students, 2 open at a time",
         "One song of your own"]
-PAID = ["9 recordings: the course read aloud, 9 minutes",
+PAID = ["19 recordings: the course read aloud, 22 minutes",
         "Teacher studio: up to 40 students in every homework",
         "60 open homeworks at a time",
         "60 songs of your own, from MIDI, MusicXML or the note editor",
